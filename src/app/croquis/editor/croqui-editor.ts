@@ -5,7 +5,6 @@ import {
   OnDestroy,
   ViewEncapsulation,
   afterNextRender,
-  effect,
   inject,
   input,
   output,
@@ -19,6 +18,7 @@ import { LayersPanel } from './components/layers-panel';
 import { BasePanel } from './components/base-panel';
 import { PropertiesPanel } from './components/properties-panel';
 import { SearchBox } from './components/search-box';
+import { AutoFocus } from './shared/auto-focus';
 
 const SHORTCUTS: Record<string, Tool> = {
   v: 'select',
@@ -44,7 +44,7 @@ export interface CroquiSalvo {
  */
 @Component({
   selector: 'app-croqui-editor',
-  imports: [IconComponent, Toolbar, LayersPanel, BasePanel, PropertiesPanel, SearchBox],
+  imports: [IconComponent, Toolbar, LayersPanel, BasePanel, PropertiesPanel, SearchBox, AutoFocus],
   templateUrl: './croqui-editor.html',
   styleUrl: './croqui-editor.css',
   encapsulation: ViewEncapsulation.None,
@@ -56,9 +56,6 @@ export class CroquiEditorComponent implements OnDestroy {
   private readonly zone = inject(NgZone);
   protected readonly icons = Icons;
 
-  /** Nome do bloco e data do desfile mostrados no cabeçalho, na imagem e no PDF. */
-  readonly blocoNome = input('');
-  readonly blocoData = input('');
   /** Croqui salvo a abrir; sem ele o editor começa um croqui vazio. */
   readonly initial = input<SavedCroqui | null>(null);
   readonly nomeInicial = input('Novo croqui');
@@ -118,20 +115,56 @@ export class CroquiEditorComponent implements OnDestroy {
   private readonly toolbar = viewChild.required(Toolbar);
 
   constructor() {
-    effect(() => {
-      const nome = this.blocoNome().trim();
-      const data = this.blocoData().trim();
-      this.store.subtitle.set(
-        [nome && `Bloco: ${nome}`, data && `Desfile: ${data}`].filter(Boolean).join(' · '),
-      );
-    });
     // O mapa roda fora da zona do Angular: os sinais atualizam a tela sem
     // disparar a detecção de mudanças a cada movimento do mouse.
-    afterNextRender(() =>
+    afterNextRender(() => {
+      // Croqui aberto do Firebase já tem nome; um croqui novo pede o nome ao salvar
+      if (this.initial()) this.nomeDefinido.set(true);
       this.zone.runOutsideAngular(() =>
         this.store.init(this.mapEl().nativeElement, this.initial(), this.nomeInicial()),
-      ),
-    );
+      );
+    });
+  }
+
+  // ---------- nome do croqui ----------
+
+  /** Janela de nome: ao salvar um croqui novo ou ao clicar no nome, no cabeçalho. */
+  protected readonly nomeModal = signal<{ modo: 'salvar' | 'renomear'; valor: string } | null>(
+    null,
+  );
+  protected readonly nomeDigitado = signal('');
+  /** O usuário já deu nome ao croqui (croqui salvo antes ou nome confirmado na janela). */
+  private readonly nomeDefinido = signal(false);
+  private resolverNome?: (nome: string | null) => void;
+
+  /** Abre a janela de nome e devolve o nome confirmado (null = cancelou). */
+  private pedirNome(modo: 'salvar' | 'renomear'): Promise<string | null> {
+    const atual = this.store.name().trim();
+    // O nome automático ("Croqui 2") não é sugerido: o usuário escolhe o nome
+    const valor = modo === 'renomear' || atual !== this.nomeInicial() ? atual : '';
+    this.nomeDigitado.set(valor);
+    this.nomeModal.set({ modo, valor });
+    return new Promise((resolve) => (this.resolverNome = resolve));
+  }
+
+  protected confirmarNome(valor: string): void {
+    const nome = valor.trim().slice(0, 80);
+    if (nome) this.fecharNome(nome);
+  }
+
+  protected fecharNome(nome: string | null): void {
+    this.nomeModal.set(null);
+    const resolver = this.resolverNome;
+    this.resolverNome = undefined;
+    resolver?.(nome);
+  }
+
+  protected async renomear(): Promise<void> {
+    if (this.nomeModal()) return;
+    const nome = await this.pedirNome('renomear');
+    if (nome === null) return;
+    if (nome !== this.store.name()) this.store.setName(nome);
+    this.nomeDefinido.set(true);
   }
 
   ngOnDestroy(): void {
@@ -164,7 +197,13 @@ export class CroquiEditorComponent implements OnDestroy {
 
   /** Salva no Firebase: dados do croqui e a imagem que vai para o documento do bloco. */
   protected async salvar(): Promise<boolean> {
-    if (this.saving() || this.store.exporting()) return false;
+    if (this.saving() || this.store.exporting() || this.nomeModal()) return false;
+    if (!this.nomeDefinido()) {
+      const nome = await this.pedirNome('salvar');
+      if (nome === null) return false;
+      this.store.setName(nome);
+      this.nomeDefinido.set(true);
+    }
     this.saving.set(true);
     this.store.message.set('Salvando o croqui...');
     try {
@@ -213,6 +252,11 @@ export class CroquiEditorComponent implements OnDestroy {
   }
 
   protected onKey(event: KeyboardEvent): void {
+    // Com a janela de nome aberta, os atalhos do editor ficam desligados
+    if (this.nomeModal()) {
+      if (event.key === 'Escape') this.fecharNome(null);
+      return;
+    }
     const target = event.target as HTMLElement;
     if (target.closest('input, textarea, select, [contenteditable]')) {
       if (event.key === 'Escape') target.blur();

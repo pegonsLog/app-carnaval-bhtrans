@@ -6,36 +6,28 @@
     <button type="button" class="icon-btn size-9 shrink-0" title="Voltar para os croquis do bloco" (click)="sair()">
       <svg [appIcon]="icons.ArrowLeft" class="size-5"></svg>
     </button>
-    <div class="flex min-w-0 shrink items-center gap-2.5" [title]="store.subtitle()">
-      <span
-        class="grid size-8 shrink-0 place-items-center rounded-lg bg-linear-to-br from-blue-500 to-indigo-600 text-white shadow-sm shadow-blue-600/30 ring-1 ring-white/20 ring-inset"
-      >
-        <svg [appIcon]="icons.Map" class="size-[18px]"></svg>
-      </span>
-      <span class="flex min-w-0 flex-col leading-tight">
-        <span class="max-w-[16rem] truncate text-[14px] font-semibold tracking-tight text-slate-900">
-          {{ blocoNome() || 'Bloco' }}
-        </span>
-        <span class="text-xs text-slate-500">
-          Desfile: {{ blocoData() || '-' }}
-        </span>
-      </span>
-    </div>
+    <span
+      class="grid size-8 shrink-0 place-items-center rounded-lg bg-linear-to-br from-blue-500 to-indigo-600 text-white shadow-sm shadow-blue-600/30 ring-1 ring-white/20 ring-inset"
+      aria-hidden="true"
+    >
+      <svg [appIcon]="icons.Map" class="size-[18px]"></svg>
+    </span>
 
     <span class="h-6 w-px shrink-0 bg-slate-200" aria-hidden="true"></span>
 
-    <label class="group relative flex w-36 shrink-0 items-center xl:w-44" title="Nome do croqui">
-      <input
-        class="h-9 w-full truncate rounded-lg border border-transparent bg-transparent pr-8 pl-2.5 text-sm font-semibold text-slate-800 transition outline-none hover:bg-slate-100 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/15"
-        aria-label="Nome do croqui"
-        [value]="store.name()"
-        (change)="store.setName($any($event.target).value)"
-      />
+    <button
+      type="button"
+      class="group relative flex h-9 w-36 shrink-0 items-center rounded-lg pr-8 pl-2.5 text-left text-sm font-semibold text-slate-800 transition hover:bg-slate-100 xl:w-44"
+      title="Dar nome ao croqui"
+      aria-label="Nome do croqui: {{ store.name() }}. Clique para mudar."
+      (click)="renomear()"
+    >
+      <span class="truncate">{{ store.name() }}</span>
       <svg
         [appIcon]="icons.Pencil"
-        class="pointer-events-none absolute right-2.5 size-3.5 text-slate-400 opacity-0 transition group-hover:opacity-100 group-focus-within:opacity-0"
+        class="pointer-events-none absolute right-2.5 size-3.5 text-slate-400 transition group-hover:text-slate-600"
       ></svg>
-    </label>
+    </button>
 
     <app-search-box class="max-w-[26rem] min-w-0 flex-1" />
 
@@ -311,6 +303,59 @@
           </button>
         </div>
       </div>
+    </div>
+  }
+
+  @if (nomeModal(); as modal) {
+    <div
+      class="ui fixed inset-0 z-50 grid place-items-center bg-slate-900/40 p-4 backdrop-blur-[2px]"
+      (click)="fecharNome(null)"
+    >
+      <form
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="nome-titulo"
+        aria-describedby="nome-texto"
+        class="menu-pop w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl shadow-slate-900/20"
+        (click)="$event.stopPropagation()"
+        (submit)="$event.preventDefault(); confirmarNome(campoNome.value)"
+      >
+        <div class="flex items-start gap-4">
+          <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-600">
+            <svg [appIcon]="icons.Pencil" class="size-5"></svg>
+          </span>
+          <div class="min-w-0 flex-1">
+            <h2 id="nome-titulo" class="panel-title">
+              {{ modal.modo === 'salvar' ? 'Dê um nome ao croqui' : 'Nome do croqui' }}
+            </h2>
+            <p id="nome-texto" class="mt-1.5 text-sm leading-relaxed text-slate-500">
+              É o nome que aparece no documento do bloco, junto com a imagem do croqui.
+            </p>
+          </div>
+        </div>
+        <label class="field mt-5">
+          <span class="field-label">Nome</span>
+          <input
+            #campoNome
+            appAutoFocus
+            class="input"
+            maxlength="80"
+            placeholder="Ex.: Fechamento da Av. Afonso Pena"
+            [value]="modal.valor"
+            (input)="nomeDigitado.set(campoNome.value)"
+          />
+        </label>
+        <div class="mt-6 flex flex-wrap justify-end gap-2">
+          <button type="button" class="btn" (click)="fecharNome(null)">Cancelar</button>
+          <button type="submit" class="btn btn-primary" [disabled]="!nomeDigitado().trim()">
+            @if (modal.modo === 'salvar') {
+              <svg [appIcon]="icons.Save" class="size-4"></svg> Salvar croqui
+            } @else {
+              <svg [appIcon]="icons.Check" class="size-4"></svg> Confirmar
+            }
+          </button>
+        </div>
+      </form>
     </div>
   }
 </div>

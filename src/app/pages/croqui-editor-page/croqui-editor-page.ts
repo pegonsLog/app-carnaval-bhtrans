@@ -23,8 +23,6 @@ export class CroquiEditorPageComponent implements OnInit {
 
   readonly carregando = signal(true);
   readonly erro = signal('');
-  readonly blocoNome = signal('');
-  readonly blocoData = signal('');
   readonly inicial = signal<SavedCroqui | null>(null);
   readonly nomeInicial = signal('Croqui 1');
 
@@ -59,8 +57,6 @@ export class CroquiEditorPageComponent implements OnInit {
         this.erro.set('Bloco não encontrado.');
         return;
       }
-      this.blocoNome.set(bloco.nomeDoBloco || '');
-      this.blocoData.set(this.formatarData(bloco.dataDoDesfile));
 
       if (croquiParam === 'novo') {
         const existentes = await this.croquisService.listarPorBloco(this.blocoId);
@@ -96,16 +92,5 @@ export class CroquiEditorPageComponent implements OnInit {
 
   voltarParaLista(): void {
     this.router.navigate(['/croquis', this.blocoId]);
-  }
-
-  private formatarData(valor: any): string {
-    if (!valor) return '';
-    try {
-      const data = valor.toDate ? valor.toDate() : new Date(valor);
-      if (!isNaN(data.getTime())) return data.toLocaleDateString('pt-BR');
-    } catch {
-      return String(valor);
-    }
-    return '';
   }
 }

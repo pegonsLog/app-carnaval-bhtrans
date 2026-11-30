@@ -416,9 +416,7 @@ export class PdfExportService {
         doc.addPage();
         let y = this.MARGIN + 5;
         y = this.criarSecao(doc, `CROQUI ${indice + 1} - ${(croqui.nome || '').toUpperCase()}`, y);
-        y = this.campoValor(doc, 'Bloco', bloco.nomeDoBloco, y);
-        y = this.campoValor(doc, 'Data do Desfile', this.formatarDataFirestore(bloco.dataDoDesfile), y);
-        y += 3;
+        y += 2;
 
         const proporcao = croqui.larguraImagem && croqui.alturaImagem
             ? croqui.alturaImagem / croqui.larguraImagem

@@ -320,10 +320,6 @@
           <h1>CROQUI {{ i + 1 }} - {{ croqui.nome | uppercase }}</h1>
         </div>
       </div>
-      <div class="croqui-bloco-info">
-        <span><strong>Bloco:</strong> {{ bloco.nomeDoBloco || '-' }}</span>
-        <span><strong>Data do Desfile:</strong> {{ formatDate(bloco.dataDoDesfile) }}</span>
-      </div>
       <div class="croqui-imagem">
         <img [src]="croquisService.urlImagem(croqui)" [alt]="croqui.nome" />
       </div>

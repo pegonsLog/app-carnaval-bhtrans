@@ -251,8 +251,6 @@ export class DocxExportService {
     return [
       ...(quebraAntes ? [new Paragraph({ children: [new PageBreak()] })] : []),
       this.tituloSecao(`CROQUI ${indice + 1} - ${(croqui.nome || '').toUpperCase()}`),
-      this.campoValor('Bloco', bloco.nomeDoBloco),
-      this.campoValor('Data do Desfile', this.formatarDataFirestore(bloco.dataDoDesfile)),
       new Paragraph({ spacing: { after: 200 } }),
       new Paragraph({
         alignment: AlignmentType.CENTER,

@@ -1060,7 +1060,8 @@ export class CroquiStore {
     const ratio = canvas.width / capture.size[0];
     // Textos e escala no mesmo tamanho relativo dos símbolos (renderizados com o fator da captura)
     const k96 = IMAGE_DPI / 96;
-    this.drawScaleAndNorth(ctx, canvas.width, canvas.height, ratio * k96, capture.resolution * k96);
+    // A imagem do documento leva só o nome do croqui (o documento já é do bloco)
+    this.drawScaleAndNorth(ctx, canvas.width, canvas.height, ratio * k96, capture.resolution * k96, false);
     const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/jpeg', 0.9));
     if (!blob) throw new Error('Não foi possível gerar a imagem do croqui.');
     return { blob, width: canvas.width, height: canvas.height };
@@ -1188,10 +1189,10 @@ export class CroquiStore {
     });
   }
 
-  /** Escala gráfica e título no canto da imagem exportada. */
   /**
-   * Escala gráfica, nome do croqui e identificação do bloco no canto da imagem.
+   * Escala gráfica e nome do croqui no canto da imagem.
    * `resolution` = metros por pixel CSS (padrão: a resolução atual da tela).
+   * `withBloco` = acrescenta a linha com o nome do bloco e a data do desfile.
    */
   private drawScaleAndNorth(
     ctx: CanvasRenderingContext2D,
@@ -1199,13 +1200,14 @@ export class CroquiStore {
     h: number,
     ratio: number,
     resolution = this.map!.getView().getResolution() ?? 1,
+    withBloco = true,
   ) {
     const target = 150 * resolution;
     const nice = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000];
     const meters = nice.reduce((best, n) => (n <= target ? n : best), 1);
     const barPx = (meters / resolution) * ratio;
     const pad = 16 * ratio;
-    const subtitle = this.subtitle();
+    const subtitle = withBloco ? this.subtitle() : '';
     const scaleText = meters >= 1000 ? `${meters / 1000} km` : `${meters} m`;
     ctx.font = `600 ${12 * ratio}px system-ui, sans-serif`;
     const textW = Math.max(

@@ -14,10 +14,10 @@
 
 .modal-content {
   background: white;
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   width: 90%;
   max-width: 400px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--shadow-xl);
   animation: slideUp 0.3s ease;
   overflow: hidden;
 }
@@ -56,8 +56,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #fee2e2;
-    color: #dc2626;
+    background: var(--danger-soft);
+    color: var(--danger);
 
     ng-icon {
       font-size: 2rem;
@@ -71,26 +71,26 @@
     background: none;
     border: none;
     cursor: pointer;
-    color: #666;
+    color: var(--gray-500);
     padding: 0.5rem;
     border-radius: 50%;
     transition: all 0.2s;
 
     &:hover {
-      background: #f0f0f0;
-      color: #333;
+      background: var(--gray-100);
+      color: var(--gray-800);
     }
   }
 }
 
 .modal-content.warning .modal-header .icon-wrapper {
-  background: #fef3c7;
-  color: #d97706;
+  background: var(--warning-soft);
+  color: var(--warning-hover);
 }
 
 .modal-content.info .modal-header .icon-wrapper {
-  background: #dbeafe;
-  color: #2563eb;
+  background: var(--blue-soft);
+  color: var(--blue-hover);
 }
 
 .modal-body {
@@ -100,12 +100,12 @@
   h3 {
     margin: 0 0 0.5rem 0;
     font-size: 1.25rem;
-    color: #333;
+    color: var(--gray-800);
   }
 
   p {
     margin: 0;
-    color: #666;
+    color: var(--gray-500);
     line-height: 1.5;
   }
 }
@@ -120,49 +120,49 @@
 .btn-cancel {
   flex: 1;
   padding: 0.75rem 1.5rem;
-  background: #f0f0f0;
+  background: var(--gray-100);
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   cursor: pointer;
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-sans);
   font-weight: 500;
-  color: #666;
+  color: var(--gray-500);
   transition: all 0.2s;
 
   &:hover {
-    background: #e0e0e0;
+    background: var(--gray-200);
   }
 }
 
 .btn-confirm {
   flex: 1;
   padding: 0.75rem 1.5rem;
-  background: #dc2626;
+  background: var(--danger);
   color: white;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   cursor: pointer;
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-sans);
   font-weight: 500;
   transition: all 0.2s;
 
   &:hover {
-    background: #b91c1c;
+    background: var(--danger-hover);
   }
 
   &.warning {
-    background: #d97706;
+    background: var(--warning-hover);
 
     &:hover {
-      background: #b45309;
+      background: var(--warning-hover);
     }
   }
 
   &.info {
-    background: #2563eb;
+    background: var(--blue-hover);
 
     &:hover {
-      background: #1d4ed8;
+      background: var(--blue-strong);
     }
   }
 }

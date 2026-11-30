@@ -14,7 +14,7 @@
   left: 50%;
   transform: translate(-50%, -50%);
   background: white;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   width: 90%;
   max-width: 900px;
   max-height: 85vh;
@@ -41,9 +41,9 @@
   justify-content: space-between;
   align-items: center;
   padding: 1.25rem 1.5rem;
-  border-bottom: 1px solid #e0e0e0;
-  background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
-  border-radius: 12px 12px 0 0;
+  border-bottom: 1px solid var(--gray-200);
+  background: var(--grad-success);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
 }
 
 .header-info {
@@ -74,7 +74,7 @@
   border: none;
   color: white;
   padding: 0.5rem;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   display: flex;
   transition: background 0.2s;
@@ -93,13 +93,13 @@
 .loading {
   text-align: center;
   padding: 3rem;
-  color: #666;
+  color: var(--gray-500);
 
   .spinner {
     width: 40px;
     height: 40px;
-    border: 4px solid #e0e0e0;
-    border-top-color: #27ae60;
+    border: 4px solid var(--gray-200);
+    border-top-color: var(--success);
     border-radius: 50%;
     animation: spin 1s linear infinite;
     margin: 0 auto 1rem;
@@ -115,9 +115,9 @@
 .error {
   text-align: center;
   padding: 2rem;
-  color: #dc3545;
-  background: #f8d7da;
-  border-radius: 8px;
+  color: var(--danger);
+  background: var(--danger-soft);
+  border-radius: var(--radius-md);
 
   p {
     margin: 0;
@@ -129,30 +129,30 @@
 
   :deep(.markdown-body) {
     h2 {
-      color: #27ae60;
+      color: var(--success);
       font-size: 1.5rem;
       margin: 0 0 1rem 0;
       padding-bottom: 0.5rem;
-      border-bottom: 2px solid #27ae60;
+      border-bottom: 2px solid var(--success);
     }
 
     h3 {
-      color: #333;
+      color: var(--gray-800);
       font-size: 1.15rem;
       margin: 1.5rem 0 0.75rem 0;
       padding-bottom: 0.25rem;
-      border-bottom: 1px solid #e0e0e0;
+      border-bottom: 1px solid var(--gray-200);
     }
 
     h4 {
-      color: #555;
+      color: var(--gray-600);
       font-size: 1rem;
       margin: 1rem 0 0.5rem 0;
     }
 
     p {
       margin: 0.5rem 0;
-      color: #444;
+      color: var(--gray-700);
     }
 
     ul {
@@ -162,15 +162,15 @@
 
     li {
       margin: 0.25rem 0;
-      color: #555;
+      color: var(--gray-600);
     }
 
     strong {
-      color: #333;
+      color: var(--gray-800);
     }
 
     a {
-      color: #27ae60;
+      color: var(--success);
       text-decoration: none;
 
       &:hover {
@@ -182,30 +182,30 @@
 
 ::ng-deep .markdown-body {
   h2 {
-    color: #27ae60;
+    color: var(--success);
     font-size: 1.5rem;
     margin: 0 0 1rem 0;
     padding-bottom: 0.5rem;
-    border-bottom: 2px solid #27ae60;
+    border-bottom: 2px solid var(--success);
   }
 
   h3 {
-    color: #333;
+    color: var(--gray-800);
     font-size: 1.15rem;
     margin: 1.5rem 0 0.75rem 0;
     padding-bottom: 0.25rem;
-    border-bottom: 1px solid #e0e0e0;
+    border-bottom: 1px solid var(--gray-200);
   }
 
   h4 {
-    color: #555;
+    color: var(--gray-600);
     font-size: 1rem;
     margin: 1rem 0 0.5rem 0;
   }
 
   p {
     margin: 0.5rem 0;
-    color: #444;
+    color: var(--gray-700);
   }
 
   ul {
@@ -216,15 +216,15 @@
 
   li {
     margin: 0.25rem 0;
-    color: #555;
+    color: var(--gray-600);
   }
 
   strong {
-    color: #333;
+    color: var(--gray-800);
   }
 
   a {
-    color: #27ae60;
+    color: var(--success);
     text-decoration: none;
 
     &:hover {
@@ -282,12 +282,12 @@
 @media (max-width: 480px) {
   .viewer-modal {
     width: 98%;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
   }
 
   .modal-header {
     padding: 0.75rem;
-    border-radius: 8px 8px 0 0;
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
   }
 
   .header-info h2 {

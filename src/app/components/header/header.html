@@ -2,7 +2,7 @@
   <div class="header-backdrop"></div>
   <div class="container">
     <div class="logo">
-      <a routerLink="/">
+      <a [routerLink]="authService.isLogado ? '/home' : '/'">
         <div class="logo-icon-wrapper">
           <ng-icon name="heroTicket" class="logo-icon"></ng-icon>
         </div>
@@ -14,10 +14,15 @@
     </div>
 
     <nav class="nav" [class.active]="isMenuOpen">
-      <a routerLink="/admin" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="nav-link"
-        *ngIf="authService.podeEditar || authService.isVisualizador">
+      <a routerLink="/home" routerLinkActive="active" class="nav-link" *ngIf="authService.isLogado"
+        (click)="isMenuOpen = false">
         <ng-icon name="heroHome" class="nav-icon"></ng-icon>
         <span>Início</span>
+      </a>
+      <a routerLink="/admin" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="nav-link"
+        *ngIf="authService.podeEditar || authService.isVisualizador" (click)="isMenuOpen = false">
+        <ng-icon name="heroRectangleStack" class="nav-icon"></ng-icon>
+        <span>Blocos</span>
       </a>
       <!-- <a routerLink="/menu" routerLinkActive="active" class="nav-link" *ngIf="authService.isLogado">
         <ng-icon name="heroMagnifyingGlass" class="nav-icon"></ng-icon>

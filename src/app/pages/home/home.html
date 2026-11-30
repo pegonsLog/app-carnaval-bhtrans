@@ -1,48 +1,199 @@
-<div class="home-container">
-    <section class="hero">
-        <div class="hero-content">
-            <h1 class="hero-title">
-                Sistema de Gestão de Blocos
-                <span class="highlight">Carnaval BHTrans</span>
-            </h1>
-            <p class="hero-description">
-                Gerencie de forma eficiente todos os blocos de carnaval com nossa plataforma integrada ao Firebase.
-                Importe, atualize e consulte informações em tempo real.
-            </p>
-            <div class="hero-actions">
-                <a routerLink="/importar" class="btn btn-primary">
-                    <ng-icon name="heroFolder"></ng-icon> Importar Dados
-                </a>
-            </div>
+<div class="home">
+  <!-- Boas-vindas -->
+  <section class="hero">
+    <div class="hero-brilho" aria-hidden="true"></div>
+    <div class="hero-texto">
+      <p class="hero-saudacao">
+        {{ saudacao }}! <span class="hero-hoje">Hoje é {{ hojeExtenso }}.</span>
+      </p>
+      <h1>Painel do Carnaval {{ anoCarnaval() }}</h1>
+      <p class="hero-descricao">Acompanhe os blocos, os mapas e os croquis dos desfiles.</p>
+      <div class="hero-chips">
+        @if (auth.usuarioLogado?.matricula) {
+          <span class="chip">Matrícula {{ auth.usuarioLogado?.matricula }}</span>
+        }
+        @if (perfil) {
+          <span class="chip">{{ perfil }}</span>
+        }
+        @if (textoArea) {
+          <span class="chip">{{ textoArea }}</span>
+        }
+      </div>
+    </div>
+    @if (diasParaProximo() !== null) {
+      <div class="contagem" [class.hoje]="diasParaProximo() === 0">
+        @if (diasParaProximo() === 0) {
+          <span class="contagem-numero">Hoje</span>
+          <span class="contagem-texto">tem desfile</span>
+        } @else {
+          <span class="contagem-numero">{{ diasParaProximo() }}</span>
+          <span class="contagem-texto">{{ diasParaProximo() === 1 ? 'dia para' : 'dias para' }} o próximo desfile</span>
+        }
+      </div>
+    }
+  </section>
+
+  @if (erro()) {
+    <div class="aviso-erro">{{ erro() }}</div>
+  }
+
+  <!-- Números -->
+  <section class="kpis" [class.carregando]="carregando()">
+    <article class="kpi">
+      <div class="kpi-icone indigo"><ng-icon name="heroTicket"></ng-icon></div>
+      <div class="kpi-corpo">
+        <span class="kpi-rotulo">Blocos na lista</span>
+        <span class="kpi-valor">{{ carregando() ? '–' : totalLista() }}</span>
+        <span class="kpi-detalhe" title="A lista mostra os blocos aprovados ou alterados">de {{ totalCadastrados() }} cadastrados</span>
+      </div>
+    </article>
+
+    <article class="kpi">
+      <div class="kpi-icone emerald"><ng-icon name="heroMap"></ng-icon></div>
+      <div class="kpi-corpo">
+        <span class="kpi-rotulo">Com mapa</span>
+        <span class="kpi-valor">
+          {{ carregando() ? '–' : totalComMapa() }}
+          <small>{{ percentual(totalComMapa(), totalLista()) }}%</small>
+        </span>
+        <div class="barra"><span class="emerald" [style.width.%]="percentual(totalComMapa(), totalLista())"></span></div>
+        <span class="kpi-detalhe">{{ totalLista() - totalComMapa() }} ainda sem mapa</span>
+      </div>
+    </article>
+
+    <article class="kpi">
+      <div class="kpi-icone violet"><ng-icon name="heroPencilSquare"></ng-icon></div>
+      <div class="kpi-corpo">
+        <span class="kpi-rotulo">Com croqui</span>
+        <span class="kpi-valor">
+          {{ carregando() ? '–' : totalComCroqui() }}
+          <small>{{ percentual(totalComCroqui(), totalLista()) }}%</small>
+        </span>
+        <div class="barra"><span class="violet" [style.width.%]="percentual(totalComCroqui(), totalLista())"></span></div>
+        <span class="kpi-detalhe">{{ totalLista() - totalComCroqui() }} ainda sem croqui</span>
+      </div>
+    </article>
+
+    <article class="kpi">
+      <div class="kpi-icone amber"><ng-icon name="heroCalendarDays"></ng-icon></div>
+      <div class="kpi-corpo">
+        <span class="kpi-rotulo">Próximo desfile</span>
+        @if (proximos()[0]; as primeiro) {
+          <span class="kpi-valor">{{ dataCurta(primeiro.data) }} <small>{{ textoDias(diasParaProximo()!) }}</small></span>
+          <span class="kpi-detalhe" [title]="primeiro.nome">
+            {{ blocosNoProximoDia() > 1 ? blocosNoProximoDia() + ' blocos nesse dia' : primeiro.nome }}
+          </span>
+        } @else {
+          <span class="kpi-valor">{{ carregando() ? '–' : '-' }}</span>
+          <span class="kpi-detalhe">{{ carregando() ? 'Carregando...' : 'Nenhum desfile marcado' }}</span>
+        }
+      </div>
+    </article>
+  </section>
+
+  <div class="colunas">
+    <!-- Próximos desfiles -->
+    <section class="painel">
+      <header class="painel-topo">
+        <div>
+          <h2><ng-icon name="heroClock"></ng-icon> Próximos desfiles</h2>
+          <p>Blocos da lista, do mais próximo para o mais distante</p>
         </div>
-        <div class="hero-image">
-            <div class="decoration-circle circle-1"></div>
-            <div class="decoration-circle circle-2"></div>
-            <div class="decoration-circle circle-3"></div>
-            <ng-icon name="heroSparkles" class="hero-emoji-icon"></ng-icon>
+        @if (auth.podeEditar || auth.isVisualizador) {
+          <a routerLink="/admin" class="link-todos">Ver todos <ng-icon name="heroArrowRight"></ng-icon></a>
+        }
+      </header>
+
+      @if (carregando()) {
+        <div class="esqueleto-lista">
+          @for (i of [1, 2, 3, 4]; track i) {
+            <div class="esqueleto"></div>
+          }
         </div>
+      } @else if (proximosVisiveis().length === 0) {
+        <p class="vazio">Nenhum desfile marcado a partir de hoje.</p>
+      } @else {
+        <ul class="desfiles">
+          @for (d of proximosVisiveis(); track d.id) {
+            <li>
+              <button type="button" class="desfile" (click)="abrirDocumento(d.id)" title="Abrir o documento do bloco">
+                <span class="data">
+                  <span class="data-dia">{{ dia(d.data) }}</span>
+                  <span class="data-mes">{{ mes(d.data) }}</span>
+                </span>
+                <span class="desfile-info">
+                  <span class="desfile-nome">{{ d.nome }}</span>
+                  <span class="desfile-meta">
+                    <span class="semana">{{ diaDaSemana(d.data) }}</span>
+                    @if (d.regional) {
+                      <span>· {{ d.regional }}</span>
+                    }
+                    @if (d.concentracao) {
+                      <span>· Concentração {{ d.concentracao }}</span>
+                    }
+                  </span>
+                </span>
+                <ng-icon name="heroArrowRight" class="seta"></ng-icon>
+              </button>
+            </li>
+          }
+        </ul>
+        @if (proximos().length > proximosVisiveis().length) {
+          <p class="mais">E mais {{ proximos().length - proximosVisiveis().length }} desfiles marcados.</p>
+        }
+      }
     </section>
 
-    <section class="features">
-        <h2 class="section-title">Funcionalidades</h2>
-        <div class="features-grid">
-            <div class="feature-card" *ngFor="let feature of features">
-                <div class="feature-icon"><ng-icon [name]="feature.icon"></ng-icon></div>
-                <h3 class="feature-title">{{ feature.title }}</h3>
-                <p class="feature-description">{{ feature.description }}</p>
-            </div>
+    <!-- Blocos por status -->
+    <section class="painel">
+      <header class="painel-topo">
+        <div>
+          <h2><ng-icon name="heroChartBar"></ng-icon> Blocos por status</h2>
+          <p>Todos os {{ totalCadastrados() }} blocos cadastrados</p>
         </div>
-    </section>
+      </header>
 
-    <section class="cta">
-        <div class="cta-content">
-            <h2 class="cta-title">Pronto para começar?</h2>
-            <p class="cta-description">
-                Importe seu primeiro arquivo Excel e veja como é fácil gerenciar seus blocos de carnaval.
-            </p>
-            <a routerLink="/importar" class="btn btn-secondary">
-                Começar Agora
-            </a>
+      @if (carregando()) {
+        <div class="esqueleto-lista">
+          @for (i of [1, 2, 3]; track i) {
+            <div class="esqueleto baixo"></div>
+          }
         </div>
+      } @else {
+        <ul class="status">
+          @for (s of porStatus(); track s.nome) {
+            <li>
+              <div class="status-linha">
+                <span class="status-nome"><span class="ponto" [class]="s.cor"></span>{{ s.nome }}</span>
+                <span class="status-numero">{{ s.total }} <small>{{ s.percentual }}%</small></span>
+              </div>
+              <div class="barra"><span [class]="s.cor" [style.width.%]="s.percentual"></span></div>
+            </li>
+          }
+        </ul>
+        <p class="nota">A lista de blocos mostra só os aprovados e os alterados.</p>
+      }
     </section>
+  </div>
+
+  <!-- Atalhos -->
+  <section class="atalhos-secao">
+    <h2 class="titulo-secao">Acesso rápido</h2>
+    <div class="atalhos">
+      @for (a of atalhos(); track a.titulo) {
+        <button type="button" class="atalho" (click)="abrirAtalho(a)">
+          <span class="atalho-icone" [class]="a.cor"><ng-icon [name]="a.icone"></ng-icon></span>
+          <span class="atalho-texto">
+            <span class="atalho-titulo">{{ a.titulo }}</span>
+            <span class="atalho-descricao">{{ a.descricao }}</span>
+          </span>
+          <ng-icon name="heroArrowRight" class="seta"></ng-icon>
+        </button>
+      }
+    </div>
+  </section>
 </div>
+
+@if (mostrarDocumentos()) {
+  <app-documentos-list (fechar)="mostrarDocumentos.set(false)"></app-documentos-list>
+}

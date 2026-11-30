@@ -1,7 +1,7 @@
 .page-container {
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-sans);
   min-height: 100vh;
-  background: #f5f7fa;
+  background: var(--gray-50);
 }
 
 .page-header {
@@ -9,10 +9,21 @@
   align-items: center;
   gap: 1rem;
   padding: 1rem 1.25rem;
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  background: var(--grad-dark);
   position: sticky;
   top: 0;
   z-index: 100;
+
+  /* Faixa de carnaval */
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: var(--grad-carnaval);
+  }
 
   h2 {
     margin: 0;
@@ -26,7 +37,7 @@
 .btn-voltar {
   background: rgba(255, 255, 255, 0.1);
   border: none;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   width: 40px;
   height: 40px;
   display: flex;
@@ -46,7 +57,9 @@
 }
 
 .page-content {
-  padding: 1.25rem;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 2.5rem;
 }
 
 .filtro-grupo {
@@ -56,7 +69,7 @@
     display: block;
     font-size: 0.875rem;
     font-weight: 600;
-    color: #333;
+    color: var(--gray-800);
     margin-bottom: 0.5rem;
   }
 }
@@ -65,22 +78,22 @@
 .select-filtro {
   width: 100%;
   padding: 0.875rem 1rem;
-  border: 2px solid #e0e0e0;
-  border-radius: 12px;
+  border: 2px solid var(--gray-200);
+  border-radius: var(--radius-lg);
   font-size: 16px;
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-sans);
   transition: all 0.2s ease;
   background: #fff;
   box-sizing: border-box;
 
   &:focus {
     outline: none;
-    border-color: #667eea;
-    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+    border-color: var(--primary);
+    box-shadow: var(--ring);
   }
 
   &::placeholder {
-    color: #999;
+    color: var(--gray-400);
   }
 }
 
@@ -102,13 +115,13 @@
   width: 100%;
   padding: 0.75rem 1rem;
   margin-bottom: 1rem;
-  background: #f8f9fa;
-  border: 2px solid #e0e0e0;
-  border-radius: 12px;
-  color: #666;
+  background: var(--gray-50);
+  border: 2px solid var(--gray-200);
+  border-radius: var(--radius-lg);
+  color: var(--gray-500);
   font-size: 0.9rem;
   font-weight: 500;
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-sans);
   cursor: pointer;
   transition: all 0.2s ease;
 
@@ -117,8 +130,8 @@
   }
 
   &:hover {
-    background: #e9ecef;
-    border-color: #d1d5db;
+    background: var(--gray-100);
+    border-color: var(--gray-300);
   }
 }
 
@@ -126,9 +139,9 @@
   text-align: center;
   padding: 0.75rem;
   margin-bottom: 1rem;
-  background: rgba(102, 126, 234, 0.1);
-  border-radius: 8px;
-  color: #667eea;
+  background: rgb(var(--primary-rgb) / 0.1);
+  border-radius: var(--radius-md);
+  color: var(--primary);
   font-size: 0.9rem;
 }
 
@@ -141,24 +154,24 @@
 
 .bloco-card {
   background: #fff;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   padding: 1rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border: 1px solid #e9ecef;
+  border: 1px solid var(--gray-100);
   transition: all 0.2s ease;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  box-shadow: var(--shadow-xs);
 
   &:hover {
-    background: #f0f4ff;
-    border-color: #667eea;
+    background: var(--primary-soft);
+    border-color: var(--primary);
   }
 
   &.destacado {
-    background: #fff3cd;
-    border: 2px solid #ffc107;
-    box-shadow: 0 4px 12px rgba(255, 193, 7, 0.3);
+    background: var(--warning-soft);
+    border: 2px solid var(--warning);
+    box-shadow: var(--shadow-warning);
     animation: pulseDestaque 1s ease-in-out;
   }
 
@@ -171,7 +184,7 @@
 
     .bloco-nome {
       font-weight: 600;
-      color: #1a1a2e;
+      color: var(--navy-950);
       font-size: 0.95rem;
       white-space: nowrap;
       overflow: hidden;
@@ -180,13 +193,13 @@
 
     .bloco-regional {
       font-size: 0.8rem;
-      color: #667eea;
+      color: var(--primary);
       font-weight: 500;
     }
 
     .bloco-data {
       font-size: 0.8rem;
-      color: #666;
+      color: var(--gray-500);
     }
   }
 
@@ -209,14 +222,14 @@
 .btn-acao {
   width: 40px;
   height: 40px;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   border: none;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   transition: all 0.2s ease;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--grad-primary);
 
   ng-icon {
     font-size: 1.1rem;
@@ -225,11 +238,11 @@
 
   &:hover:not(:disabled) {
     transform: scale(1.05);
-    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    box-shadow: var(--shadow-primary);
   }
 
   &:disabled {
-    background: #ccc;
+    background: var(--gray-300);
     cursor: not-allowed;
     opacity: 0.5;
   }
@@ -238,14 +251,14 @@
 .sem-resultados {
   text-align: center;
   padding: 3rem 2rem;
-  color: #666;
+  color: var(--gray-500);
   font-size: 0.95rem;
 }
 
 .mensagem-inicial {
   text-align: center;
   padding: 3rem 2rem;
-  color: #999;
+  color: var(--gray-400);
 
   ng-icon {
     font-size: 3rem;
@@ -262,21 +275,21 @@
 .loading-message {
   text-align: center;
   padding: 1rem;
-  color: #667eea;
+  color: var(--primary);
   font-size: 0.9rem;
   font-weight: 500;
-  background: rgba(102, 126, 234, 0.1);
-  border-radius: 8px;
+  background: rgb(var(--primary-rgb) / 0.1);
+  border-radius: var(--radius-md);
   margin-bottom: 1rem;
 }
 
 .error-message {
   text-align: center;
   padding: 1rem;
-  color: #dc3545;
+  color: var(--danger);
   font-size: 0.9rem;
   font-weight: 500;
-  background: rgba(220, 53, 69, 0.1);
-  border-radius: 8px;
+  background: rgb(var(--danger-rgb) / 0.1);
+  border-radius: var(--radius-md);
   margin-bottom: 1rem;
 }

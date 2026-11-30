@@ -14,7 +14,7 @@
     left: 50%;
     transform: translate(-50%, -50%);
     background: white;
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     width: 90%;
     max-width: 900px;
     max-height: 85vh;
@@ -35,9 +35,9 @@
     justify-content: space-between;
     align-items: center;
     padding: 1.5rem;
-    border-bottom: 1px solid #e0e0e0;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    border-radius: 12px 12px 0 0;
+    border-bottom: 1px solid var(--gray-200);
+    background: var(--grad-primary);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
 
     h2 {
         margin: 0;
@@ -52,7 +52,7 @@
     border: none;
     color: white;
     padding: 0.5rem;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     cursor: pointer;
     display: flex;
     transition: background 0.2s;
@@ -78,11 +78,11 @@
 
     h3 {
         margin: 0 0 1rem 0;
-        color: #667eea;
+        color: var(--primary);
         font-size: 1rem;
         font-weight: 600;
         padding-bottom: 0.5rem;
-        border-bottom: 2px solid #667eea;
+        border-bottom: 2px solid var(--primary);
     }
 }
 
@@ -96,7 +96,7 @@
     label {
         display: block;
         font-size: 0.75rem;
-        color: #888;
+        color: var(--gray-500);
         margin-bottom: 0.25rem;
         text-transform: uppercase;
         font-weight: 600;
@@ -111,11 +111,11 @@
 }
 
 .valor {
-    color: #333;
+    color: var(--gray-800);
     font-size: 0.9rem;
-    background: #f8f9fa;
+    background: var(--gray-50);
     padding: 0.5rem 0.75rem;
-    border-radius: 4px;
+    border-radius: var(--radius-xs);
     flex: 1;
     white-space: nowrap;
     overflow: hidden;
@@ -124,18 +124,18 @@
 
 .tooltip-trigger {
     flex-shrink: 0;
-    background: #e0e0e0;
+    background: var(--gray-200);
     border: none;
-    border-radius: 4px;
+    border-radius: var(--radius-xs);
     padding: 0.35rem;
     cursor: pointer;
     display: flex;
     align-items: center;
-    color: #666;
+    color: var(--gray-500);
     transition: all 0.2s;
 
     &:hover {
-        background: #667eea;
+        background: var(--primary);
         color: white;
     }
 }
@@ -145,13 +145,13 @@
     top: 100%;
     left: 0;
     z-index: 1001;
-    background: #333;
+    background: var(--gray-800);
     color: white;
     padding: 1rem;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     min-width: 200px;
     max-width: 350px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    box-shadow: var(--shadow-lg);
     animation: fadeIn 0.2s ease;
     margin-top: 0.5rem;
 
@@ -162,7 +162,7 @@
         left: 20px;
         border-left: 8px solid transparent;
         border-right: 8px solid transparent;
-        border-bottom: 8px solid #333;
+        border-bottom: 8px solid var(--gray-800);
     }
 
     p {
@@ -178,7 +178,7 @@
     right: 0.5rem;
     background: transparent;
     border: none;
-    color: #aaa;
+    color: var(--gray-400);
     cursor: pointer;
     padding: 0.25rem;
     display: flex;
@@ -241,12 +241,12 @@
 @media (max-width: 480px) {
     .detalhe-modal {
         width: 98%;
-        border-radius: 8px;
+        border-radius: var(--radius-md);
     }
 
     .modal-header {
         padding: 0.75rem;
-        border-radius: 8px 8px 0 0;
+        border-radius: var(--radius-md) var(--radius-md) 0 0;
 
         h2 {
             font-size: 0.9rem;

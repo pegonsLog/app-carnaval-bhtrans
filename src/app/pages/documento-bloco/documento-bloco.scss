@@ -1,6 +1,6 @@
 .documento-container {
   min-height: 100vh;
-  background: #e0e0e0;
+  background: var(--gray-200);
   padding-bottom: 2rem;
 }
 
@@ -9,7 +9,7 @@
   justify-content: space-between;
   align-items: center;
   padding: 1rem 2rem;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--grad-primary);
   color: white;
   position: sticky;
   top: 0;
@@ -30,9 +30,9 @@
   gap: 0.5rem;
   padding: 0.75rem 1.5rem;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-sans);
   font-weight: 500;
   transition: all 0.2s;
 }
@@ -55,7 +55,7 @@
 .btn-imprimir,
 .btn-exportar {
   background: white;
-  color: #667eea;
+  color: var(--primary);
 
   &:hover:not(:disabled) {
     transform: translateY(-1px);
@@ -69,11 +69,11 @@
 }
 
 .btn-exportar {
-  background: #28a745;
+  background: var(--success);
   color: white;
 
   &:hover:not(:disabled) {
-    background: #218838;
+    background: var(--success-hover);
   }
 }
 
@@ -81,13 +81,13 @@
 .error-state {
   text-align: center;
   padding: 4rem;
-  color: #666;
+  color: var(--gray-500);
 
   .spinner {
     width: 50px;
     height: 50px;
-    border: 4px solid #e0e0e0;
-    border-top-color: #667eea;
+    border: 4px solid var(--gray-200);
+    border-top-color: var(--primary);
     border-radius: 50%;
     animation: spin 1s linear infinite;
     margin: 0 auto 1rem;
@@ -95,11 +95,11 @@
 }
 
 .error-state {
-  color: #dc3545;
+  color: var(--danger);
 
   .btn-voltar {
     margin-top: 1rem;
-    background: #667eea;
+    background: var(--primary);
     color: white;
   }
 }
@@ -119,10 +119,10 @@
 }
 
 .aviso-sem-capa {
-  background: #fff3cd;
-  color: #856404;
+  background: var(--warning-soft);
+  color: var(--warning-strong);
   padding: 1rem 2rem;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   max-width: 210mm;
   width: 100%;
   text-align: center;
@@ -133,11 +133,11 @@
 .a4-page {
   width: 210mm;
   background: white;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--shadow-md);
   font-family: 'Times New Roman', Times, serif;
   font-size: 11pt;
   line-height: 1.4;
-  color: #333;
+  color: var(--gray-800);
   position: relative;
 }
 
@@ -165,10 +165,10 @@
 }
 
 .croqui-imagem {
-  border: 1px solid #ddd;
-  border-radius: 4px;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-xs);
   overflow: hidden;
-  background: #f5f5f5;
+  background: var(--gray-50);
 
   img {
     display: block;
@@ -214,7 +214,7 @@
   font-size: 16pt;
   font-weight: bold;
   margin: 0 0 15mm 0;
-  color: #333;
+  color: var(--gray-800);
   text-transform: uppercase;
 }
 
@@ -262,7 +262,7 @@
 
 .total-secao {
   font-size: 9pt;
-  color: #666;
+  color: var(--gray-500);
   text-align: right;
   margin: 1mm 0 0 0;
   font-style: italic;
@@ -276,17 +276,17 @@
     width: 100%;
     border-collapse: collapse;
     font-size: 9pt;
-    border: 1px solid #333;
+    border: 1px solid var(--gray-800);
 
     thead {
       background: transparent;
-      color: #333;
+      color: var(--gray-800);
 
       th {
         padding: 2mm 2mm;
         text-align: left;
         font-weight: 600;
-        border-bottom: 1px solid #333;
+        border-bottom: 1px solid var(--gray-800);
         font-size: 8pt;
         text-transform: uppercase;
         letter-spacing: 0.3px;
@@ -295,22 +295,22 @@
 
     tbody {
       tr {
-        border-bottom: 1px solid #e0e0e0;
+        border-bottom: 1px solid var(--gray-200);
 
         &:nth-child(even) {
-          background: #f8f9fa;
+          background: var(--gray-50);
         }
       }
 
       td {
         padding: 1.5mm 2mm;
-        color: #333;
+        color: var(--gray-800);
         vertical-align: top;
 
         &.center {
           text-align: center;
           font-weight: 600;
-          color: #667eea;
+          color: var(--primary);
         }
       }
     }
@@ -321,10 +321,10 @@
 .mapa-container {
   width: 100%;
   height: 220mm;
-  border: 1px solid #ddd;
-  border-radius: 4px;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-xs);
   overflow: hidden;
-  background: #f5f5f5;
+  background: var(--gray-50);
 
   iframe {
     width: 100%;
@@ -339,42 +339,42 @@
   align-items: center;
   justify-content: center;
   height: 220mm;
-  background: #f9f9f9;
-  border: 1px dashed #ddd;
-  border-radius: 4px;
+  background: var(--gray-50);
+  border: 1px dashed var(--gray-200);
+  border-radius: var(--radius-xs);
 
   p {
-    color: #666;
+    color: var(--gray-500);
     margin-bottom: 2rem;
   }
 
   .btn-abrir-mapa {
     display: inline-block;
     padding: 1rem 2rem;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: var(--grad-primary);
     color: white;
     text-decoration: none;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     font-weight: 600;
     transition: all 0.2s;
 
     &:hover {
       transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+      box-shadow: var(--shadow-primary);
     }
   }
 }
 
 .map-url {
   font-size: 8pt;
-  color: #999;
+  color: var(--gray-400);
   word-break: break-all;
 }
 
 .doc-header {
   text-align: center;
   margin-bottom: 10mm;
-  border-bottom: 2px solid #1a365d;
+  border-bottom: 2px solid var(--primary-ink);
   padding-bottom: 8mm;
 }
 
@@ -383,7 +383,7 @@
     font-size: 11pt;
     font-weight: bold;
     margin: 0 0 2mm 0;
-    color: #1a365d;
+    color: var(--primary-ink);
     text-transform: uppercase;
   }
 
@@ -391,20 +391,20 @@
     font-size: 14pt;
     font-weight: bold;
     margin: 0 0 3mm 0;
-    color: #1a365d;
+    color: var(--primary-ink);
   }
 
   .subtitle {
     font-size: 11pt;
     margin: 0;
-    color: #555;
+    color: var(--gray-600);
     font-style: italic;
   }
 }
 
 .doc-divider {
   height: 1px;
-  background: #ddd;
+  background: var(--gray-200);
   margin: 5mm 0;
 }
 
@@ -416,11 +416,11 @@
 .section-title {
   font-size: 10pt;
   font-weight: bold;
-  color: #1a365d;
-  background: #f0f4f8;
+  color: var(--primary-ink);
+  background: var(--gray-100);
   padding: 2mm 3mm;
   margin: 0 0 3mm 0;
-  border-left: 3px solid #667eea;
+  border-left: 3px solid var(--primary);
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
@@ -443,18 +443,18 @@
   justify-content: space-between;
   align-items: center;
   padding: 2mm 3mm;
-  background: #fafafa;
-  border-bottom: 1px dotted #ddd;
+  background: var(--gray-50);
+  border-bottom: 1px dotted var(--gray-200);
 
   .item-nome {
     font-size: 10pt;
-    color: #333;
+    color: var(--gray-800);
   }
 
   .item-qtd {
     font-size: 11pt;
     font-weight: bold;
-    color: #667eea;
+    color: var(--primary);
     min-width: 30px;
     text-align: right;
   }
@@ -462,7 +462,7 @@
 
 .contagem-vazia {
   font-size: 10pt;
-  color: #999;
+  color: var(--gray-400);
   font-style: italic;
   padding: 3mm;
   text-align: center;
@@ -477,30 +477,30 @@
 
 .item-simples {
   font-size: 10pt;
-  color: #333;
+  color: var(--gray-800);
   padding: 1.5mm 3mm;
-  background: #fafafa;
-  border-bottom: 1px dotted #ddd;
+  background: var(--gray-50);
+  border-bottom: 1px dotted var(--gray-200);
 }
 
 .subsection-title {
   font-size: 10pt;
   font-weight: bold;
-  color: #333;
-  background: #fafafa;
+  color: var(--gray-800);
+  background: var(--gray-50);
   padding: 2mm 3mm;
   margin: 2mm 0 1mm 0;
-  border-left: 2px solid #27ae60;
-  border-bottom: 1px solid #e0e0e0;
+  border-left: 2px solid var(--success);
+  border-bottom: 1px solid var(--gray-200);
 }
 
 .titulo-mapa {
   font-size: 12pt;
   font-weight: bold;
-  color: #27ae60;
+  color: var(--success);
   padding: 3mm;
-  background: #f8fff8;
-  border-radius: 4px;
+  background: var(--success-soft);
+  border-radius: var(--radius-xs);
   text-align: center;
 }
 
@@ -514,7 +514,7 @@
   display: flex;
   flex-direction: column;
   padding: 1mm 0;
-  border-bottom: 1px dotted #ddd;
+  border-bottom: 1px dotted var(--gray-200);
 
   &.full {
     grid-column: 1 / -1;
@@ -522,28 +522,28 @@
 
   .label {
     font-size: 8pt;
-    color: #666;
+    color: var(--gray-500);
     font-weight: bold;
     margin-bottom: 0.5mm;
   }
 
   .value {
     font-size: 10pt;
-    color: #333;
+    color: var(--gray-800);
     word-wrap: break-word;
 
     &.link {
-      color: #667eea;
+      color: var(--primary);
       text-decoration: underline;
     }
   }
 }
 
 .raw-content {
-  background: #f9f9f9;
+  background: var(--gray-50);
   padding: 3mm;
-  border-radius: 4px;
-  border: 1px solid #e0e0e0;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--gray-200);
 
   pre {
     margin: 0;
@@ -558,10 +558,10 @@
 .doc-footer {
   margin-top: 10mm;
   padding-top: 5mm;
-  border-top: 1px solid #ddd;
+  border-top: 1px solid var(--gray-200);
   text-align: center;
   font-size: 9pt;
-  color: #666;
+  color: var(--gray-500);
 
   p {
     margin: 1mm 0;
@@ -853,7 +853,7 @@
 
   .a4-page {
     padding: 0.75rem;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
   }
 
   .capa-page {
@@ -897,8 +897,8 @@
 }
 
 .placemark-item {
-  background: #fafafa;
-  border: 1px solid #e0e0e0;
+  background: var(--gray-50);
+  border: 1px solid var(--gray-200);
   border-radius: 3px;
   padding: 2mm 3mm;
   page-break-inside: avoid;
@@ -914,21 +914,21 @@
 .placemark-index {
   font-size: 9pt;
   font-weight: bold;
-  color: #667eea;
+  color: var(--primary);
   min-width: 20px;
 }
 
 .placemark-name {
   font-size: 10pt;
   font-weight: 600;
-  color: #333;
+  color: var(--gray-800);
   flex: 1;
 }
 
 .placemark-quantidade {
   font-size: 10pt;
   font-weight: 700;
-  color: #667eea;
+  color: var(--primary);
   margin-left: 2mm;
 }
 
@@ -938,11 +938,11 @@
   p {
     margin: 0.5mm 0;
     font-size: 9pt;
-    color: #555;
+    color: var(--gray-600);
     line-height: 1.4;
 
     strong {
-      color: #333;
+      color: var(--gray-800);
     }
   }
 }
@@ -950,14 +950,14 @@
 .secao-contagem {
   margin-top: 3mm;
   padding: 2mm 3mm;
-  background: #f0f4f8;
+  background: var(--gray-100);
   border-radius: 3px;
-  border-left: 3px solid #667eea;
+  border-left: 3px solid var(--primary);
 }
 
 .contagem-total {
   font-size: 10pt;
-  color: #1a365d;
+  color: var(--primary-ink);
 
   strong {
     font-weight: 700;
@@ -972,7 +972,7 @@
 
   .contagem-item {
     font-size: 9pt;
-    color: #555;
+    color: var(--gray-600);
     background: white;
     padding: 1mm 2mm;
     border-radius: 2px;
@@ -981,7 +981,7 @@
 
 .sem-dados {
   font-size: 10pt;
-  color: #999;
+  color: var(--gray-400);
   font-style: italic;
   padding: 3mm;
   text-align: center;
@@ -992,7 +992,7 @@
 
   .description-group {
     padding: 1mm 0;
-    border-bottom: 1px dotted #e0e0e0;
+    border-bottom: 1px dotted var(--gray-200);
 
     &:last-child {
       border-bottom: none;
@@ -1002,11 +1002,11 @@
   p {
     margin: 0.5mm 0;
     font-size: 9pt;
-    color: #555;
+    color: var(--gray-600);
     line-height: 1.4;
 
     strong {
-      color: #333;
+      color: var(--gray-800);
     }
   }
 }
@@ -1023,14 +1023,14 @@
   }
 
   .info-grid {
-    background: #fafafa;
+    background: var(--gray-50);
     padding: 3mm;
     border-radius: 3px;
-    border: 1px solid #e0e0e0;
+    border: 1px solid var(--gray-200);
   }
 
   .info-item {
-    border-bottom: 1px dotted #ddd;
+    border-bottom: 1px dotted var(--gray-200);
     padding: 1.5mm 0;
 
     &:last-child {

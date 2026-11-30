@@ -14,13 +14,13 @@
 }
 
 .modal-container {
-  background: #f5f5f5;
-  border-radius: 12px;
+  background: var(--gray-50);
+  border-radius: var(--radius-lg);
   max-width: 900px;
   width: 100%;
   max-height: 95vh;
   overflow-y: auto;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--shadow-xl);
 }
 
 .modal-header {
@@ -28,9 +28,9 @@
   justify-content: space-between;
   align-items: center;
   padding: 1rem 1.5rem;
-  background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+  background: var(--grad-success);
   color: white;
-  border-radius: 12px 12px 0 0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   position: sticky;
   top: 0;
   z-index: 10;
@@ -56,9 +56,9 @@
   border: 1px solid rgba(255, 255, 255, 0.3);
   color: white;
   padding: 0.5rem 1rem;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-sans);
   font-size: 0.9rem;
   transition: all 0.2s;
 
@@ -81,7 +81,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   transition: background 0.2s;
 
   &:hover {
@@ -99,13 +99,13 @@
 .error-state {
   text-align: center;
   padding: 3rem;
-  color: #666;
+  color: var(--gray-500);
 
   .spinner {
     width: 40px;
     height: 40px;
-    border: 4px solid #e0e0e0;
-    border-top-color: #27ae60;
+    border: 4px solid var(--gray-200);
+    border-top-color: var(--success);
     border-radius: 50%;
     animation: spin 1s linear infinite;
     margin: 0 auto 1rem;
@@ -113,7 +113,7 @@
 }
 
 .error-state {
-  color: #dc3545;
+  color: var(--danger);
 }
 
 @keyframes spin {
@@ -128,17 +128,17 @@
   min-height: 297mm;
   background: white;
   padding: 20mm 15mm;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--shadow-md);
   font-family: 'Times New Roman', Times, serif;
   font-size: 11pt;
   line-height: 1.4;
-  color: #333;
+  color: var(--gray-800);
 }
 
 .doc-header {
   text-align: center;
   margin-bottom: 15mm;
-  border-bottom: 2px solid #1a365d;
+  border-bottom: 2px solid var(--primary-ink);
   padding-bottom: 10mm;
 }
 
@@ -156,7 +156,7 @@
     font-size: 12pt;
     font-weight: bold;
     margin: 0 0 2mm 0;
-    color: #1a365d;
+    color: var(--primary-ink);
     text-transform: uppercase;
     letter-spacing: 0.5px;
   }
@@ -165,20 +165,20 @@
     font-size: 16pt;
     font-weight: bold;
     margin: 0 0 3mm 0;
-    color: #1a365d;
+    color: var(--primary-ink);
   }
 
   .subtitle {
     font-size: 11pt;
     margin: 0;
-    color: #555;
+    color: var(--gray-600);
     font-style: italic;
   }
 }
 
 .doc-divider {
   height: 1px;
-  background: #ddd;
+  background: var(--gray-200);
   margin: 5mm 0;
 }
 
@@ -190,11 +190,11 @@
 .section-title {
   font-size: 10pt;
   font-weight: bold;
-  color: #1a365d;
-  background: #f0f4f8;
+  color: var(--primary-ink);
+  background: var(--gray-100);
   padding: 2mm 3mm;
   margin: 0 0 3mm 0;
-  border-left: 3px solid #27ae60;
+  border-left: 3px solid var(--success);
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
@@ -202,10 +202,10 @@
 .titulo-mapa {
   font-size: 14pt;
   font-weight: bold;
-  color: #27ae60;
+  color: var(--success);
   padding: 3mm;
-  background: #f8fff8;
-  border-radius: 4px;
+  background: var(--success-soft);
+  border-radius: var(--radius-xs);
   text-align: center;
 }
 
@@ -219,7 +219,7 @@
   display: flex;
   flex-direction: column;
   padding: 1.5mm 0;
-  border-bottom: 1px dotted #ddd;
+  border-bottom: 1px dotted var(--gray-200);
 
   &.full {
     grid-column: 1 / -1;
@@ -227,28 +227,28 @@
 
   .label {
     font-size: 9pt;
-    color: #666;
+    color: var(--gray-500);
     font-weight: bold;
     margin-bottom: 0.5mm;
   }
 
   .value {
     font-size: 10pt;
-    color: #333;
+    color: var(--gray-800);
     word-wrap: break-word;
 
     &.link {
-      color: #27ae60;
+      color: var(--success);
       text-decoration: underline;
     }
   }
 }
 
 .raw-content {
-  background: #f9f9f9;
+  background: var(--gray-50);
   padding: 3mm;
-  border-radius: 4px;
-  border: 1px solid #e0e0e0;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--gray-200);
 
   pre {
     margin: 0;
@@ -263,10 +263,10 @@
 .doc-footer {
   margin-top: 15mm;
   padding-top: 5mm;
-  border-top: 1px solid #ddd;
+  border-top: 1px solid var(--gray-200);
   text-align: center;
   font-size: 9pt;
-  color: #666;
+  color: var(--gray-500);
 
   p {
     margin: 1mm 0;

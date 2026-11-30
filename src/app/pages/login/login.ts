@@ -28,7 +28,7 @@ export class LoginComponent {
     ) {
         // Se já está logado, redireciona
         if (this.authService.isLogado) {
-            this.router.navigate(['/admin']);
+            this.router.navigate(['/home']);
         }
     }
 
@@ -47,7 +47,7 @@ export class LoginComponent {
             this.isLoading = false;
 
             if (resultado.sucesso) {
-                this.router.navigate(['/admin']);
+                this.router.navigate(['/home']);
             } else {
                 this.mensagemErro = resultado.mensagem;
             }

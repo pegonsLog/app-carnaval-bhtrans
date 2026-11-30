@@ -14,7 +14,7 @@
 
 .modal-content {
   background: white;
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   padding: 2rem;
   max-width: 650px;
   width: 90%;
@@ -22,14 +22,14 @@
   overflow-y: auto;
   position: relative;
   animation: slideIn 0.3s ease;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--shadow-xl);
 }
 
 .close-btn {
   position: absolute;
   top: 1rem;
   right: 1rem;
-  background: #f0f0f0;
+  background: var(--gray-100);
   border: none;
   border-radius: 50%;
   width: 36px;
@@ -38,12 +38,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #666;
+  color: var(--gray-500);
   transition: all 0.2s ease;
 
   &:hover {
-    background: #e0e0e0;
-    color: #333;
+    background: var(--gray-200);
+    color: var(--gray-800);
   }
 }
 
@@ -52,7 +52,7 @@
 
   h3 {
     margin: 0;
-    color: #333;
+    color: var(--gray-800);
     font-size: 1.25rem;
     font-weight: 600;
   }
@@ -68,12 +68,12 @@
   justify-content: center;
   gap: 0.75rem;
   padding: 1rem;
-  background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+  background: var(--grad-blue);
   color: white;
   border: none;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   cursor: pointer;
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-sans);
   font-size: 0.9rem;
   font-weight: 500;
   width: 100%;
@@ -107,27 +107,27 @@
 .filtro-icon {
   position: absolute;
   left: 1rem;
-  color: #999;
+  color: var(--gray-400);
   font-size: 1.1rem;
 }
 
 .filtro-input {
   width: 100%;
   padding: 0.75rem 1rem 0.75rem 2.75rem;
-  border: 1px solid #e0e0e0;
-  border-radius: 10px;
-  font-family: 'Montserrat', sans-serif;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-md);
+  font-family: var(--font-sans);
   font-size: 0.9rem;
   transition: all 0.2s ease;
 
   &:focus {
     outline: none;
-    border-color: #3498db;
+    border-color: var(--blue);
     box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
   }
 
   &::placeholder {
-    color: #aaa;
+    color: var(--gray-400);
   }
 }
 
@@ -136,9 +136,9 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.75rem 1rem;
-  background: #fee2e2;
-  color: #dc2626;
-  border-radius: 8px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-radius: var(--radius-md);
   font-size: 0.85rem;
   margin-bottom: 1rem;
 
@@ -154,13 +154,13 @@
 .loading {
   text-align: center;
   padding: 2rem;
-  color: #666;
+  color: var(--gray-500);
 }
 
 .empty-state {
   text-align: center;
   padding: 2rem;
-  color: #999;
+  color: var(--gray-400);
 
   ng-icon {
     font-size: 3rem;
@@ -175,7 +175,7 @@
 
 .count-info {
   font-size: 0.8rem;
-  color: #888;
+  color: var(--gray-500);
   margin-bottom: 0.75rem;
 }
 
@@ -192,16 +192,16 @@
   }
 
   &::-webkit-scrollbar-track {
-    background: #f1f1f1;
+    background: var(--gray-100);
     border-radius: 3px;
   }
 
   &::-webkit-scrollbar-thumb {
-    background: #ccc;
+    background: var(--gray-300);
     border-radius: 3px;
 
     &:hover {
-      background: #aaa;
+      background: var(--gray-400);
     }
   }
 }
@@ -211,20 +211,20 @@
   align-items: center;
   gap: 1rem;
   padding: 1rem;
-  background: #f8f9fa;
-  border-radius: 10px;
+  background: var(--gray-50);
+  border-radius: var(--radius-md);
   transition: all 0.2s ease;
 
   &:hover {
-    background: #e9ecef;
+    background: var(--gray-100);
   }
 }
 
 .doc-icon {
   width: 40px;
   height: 40px;
-  background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
-  border-radius: 8px;
+  background: var(--grad-blue);
+  border-radius: var(--radius-md);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -243,7 +243,7 @@
   .doc-nome {
     display: block;
     font-weight: 500;
-    color: #333;
+    color: var(--gray-800);
     font-size: 0.9rem;
     white-space: nowrap;
     overflow: hidden;
@@ -253,7 +253,7 @@
   .doc-meta {
     display: block;
     font-size: 0.75rem;
-    color: #888;
+    color: var(--gray-500);
     margin-top: 0.25rem;
   }
 }
@@ -267,7 +267,7 @@
   width: 36px;
   height: 36px;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -279,29 +279,29 @@
   }
 
   &.view {
-    background: #e8f5e9;
-    color: #388e3c;
+    background: var(--success-soft);
+    color: var(--success);
 
     &:hover {
-      background: #c8e6c9;
+      background: var(--success-border);
     }
   }
 
   &.download {
-    background: #e3f2fd;
-    color: #1976d2;
+    background: var(--blue-soft);
+    color: var(--blue-hover);
 
     &:hover {
-      background: #bbdefb;
+      background: var(--blue-border);
     }
   }
 
   &.delete {
-    background: #ffebee;
-    color: #d32f2f;
+    background: var(--danger-soft);
+    color: var(--danger);
 
     &:hover {
-      background: #ffcdd2;
+      background: var(--danger-border);
     }
   }
 }

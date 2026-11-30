@@ -27,16 +27,16 @@
       <div class="secao-titulo secao-titulo-mapa">Mapa</div>
       <div class="acoes-grid acoes-grid-mapa">
         <button class="acao-btn kml" [class.has-kml]="bloco?.percursoUrl" (click)="onUploadKml()">
-          <ng-icon name="heroMapPin"></ng-icon>
+          <span class="acao-icone"><ng-icon name="heroMapPin"></ng-icon></span>
           <span>{{ bloco?.percursoUrl ? 'Atualizar Mapa' : 'Importar Mapa' }}</span>
         </button>
         <button class="acao-btn remover-mapa" *ngIf="bloco?.myMapsEmbedUrl || bloco?.percursoUrl"
           (click)="onRemoverMapa()">
-          <ng-icon name="heroTrash"></ng-icon>
+          <span class="acao-icone"><ng-icon name="heroTrash"></ng-icon></span>
           <span>Remover Mapa e Kml</span>
         </button>
         <button class="acao-btn croquis" *ngIf="authService.isAdmin" (click)="onGerenciarCroquis()">
-          <ng-icon name="heroPencilSquare"></ng-icon>
+          <span class="acao-icone"><ng-icon name="heroPencilSquare"></ng-icon></span>
           <span>Croquis</span>
         </button>
       </div>
@@ -45,11 +45,11 @@
     <div class="secao-titulo">Documentos</div>
     <div class="acoes-grid">
       <button class="acao-btn belotur" (click)="onDocumentoBelotur()">
-        <ng-icon name="heroClipboardDocument"></ng-icon>
+        <span class="acao-icone"><ng-icon name="heroClipboardDocument"></ng-icon></span>
         <span>Planilha Belotur</span>
       </button>
       <button class="acao-btn completo" (click)="onDocumentoCompleto()">
-        <ng-icon name="heroDocumentDuplicate"></ng-icon>
+        <span class="acao-icone"><ng-icon name="heroDocumentDuplicate"></ng-icon></span>
         <span>DOT</span>
       </button>
     </div>
@@ -58,7 +58,7 @@
       <div class="secao-titulo secao-titulo-operacionais">Dados Operacionais</div>
       <div class="acoes-grid acoes-grid-operacionais">
         <button class="acao-btn desvios" (click)="onGerenciarDesvios()">
-          <ng-icon name="heroArrowsRightLeft"></ng-icon>
+          <span class="acao-icone"><ng-icon name="heroArrowsRightLeft"></ng-icon></span>
           <span>Desvios</span>
         </button>
       </div>
@@ -67,32 +67,32 @@
     <!-- <div class="secao-titulo secao-titulo-operacionais">Dados Operacionais</div>
     <div class="acoes-grid acoes-grid-operacionais">
       <button class="acao-btn agentes" (click)="onGerenciarAgentes()">
-        <ng-icon name="heroUserGroup"></ng-icon>
+        <span class="acao-icone"><ng-icon name="heroUserGroup"></ng-icon></span>
         <span>Agentes</span>
       </button>
 
       <button class="acao-btn desvios" (click)="onGerenciarDesvios()">
-        <ng-icon name="heroArrowsRightLeft"></ng-icon>
+        <span class="acao-icone"><ng-icon name="heroArrowsRightLeft"></ng-icon></span>
         <span>Desvios</span>
       </button>
 
       <button class="acao-btn faixas" (click)="onGerenciarFaixasTecido()">
-        <ng-icon name="heroFlag"></ng-icon>
+        <span class="acao-icone"><ng-icon name="heroFlag"></ng-icon></span>
         <span>Faixas de Tecido</span>
       </button>
 
       <button class="acao-btn fechamentos" (click)="onGerenciarFechamentos()">
-        <ng-icon name="heroNoSymbol"></ng-icon>
+        <span class="acao-icone"><ng-icon name="heroNoSymbol"></ng-icon></span>
         <span>Fechamentos</span>
       </button>
 
       <button class="acao-btn reservas" (click)="onGerenciarReservasArea()">
-        <ng-icon name="heroSquare3Stack3d"></ng-icon>
+        <span class="acao-icone"><ng-icon name="heroSquare3Stack3d"></ng-icon></span>
         <span>Reserva de Área</span>
       </button>
 
       <button class="acao-btn sinalizacao" (click)="onGerenciarSinalizacoes()">
-        <ng-icon name="heroExclamationTriangle"></ng-icon>
+        <span class="acao-icone"><ng-icon name="heroExclamationTriangle"></ng-icon></span>
         <span>Sinalização</span>
       </button>
     </div>

@@ -1,7 +1,7 @@
 .page-container {
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-sans);
   min-height: 100vh;
-  background: #f5f7fa;
+  background: var(--gray-50);
 }
 
 .page-header {
@@ -9,10 +9,21 @@
   align-items: center;
   gap: 1rem;
   padding: 1rem 1.25rem;
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  background: var(--grad-dark);
   position: sticky;
   top: 0;
   z-index: 100;
+
+  /* Faixa de carnaval */
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: var(--grad-carnaval);
+  }
 
   h2 {
     margin: 0;
@@ -26,7 +37,7 @@
 .btn-voltar {
   background: rgba(255, 255, 255, 0.1);
   border: none;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   width: 40px;
   height: 40px;
   display: flex;
@@ -39,7 +50,11 @@
   &:hover { background: rgba(255, 255, 255, 0.2); }
 }
 
-.page-content { padding: 1.25rem; }
+.page-content {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 2.5rem;
+}
 
 .filtros-container {
   display: flex;
@@ -50,17 +65,17 @@
 
 .resultado-count {
   font-size: 0.875rem;
-  color: #667eea;
+  color: var(--primary);
   font-weight: 600;
   padding: 0.5rem 0;
   
   .count-sumob {
-    color: #333;
+    color: var(--gray-800);
     font-weight: 500;
   }
   
   .count-metropolitana {
-    color: #dc3545;
+    color: var(--danger);
     font-weight: 500;
   }
 }
@@ -70,7 +85,7 @@
     display: block;
     font-size: 0.875rem;
     font-weight: 600;
-    color: #333;
+    color: var(--gray-800);
     margin-bottom: 0.5rem;
   }
 }
@@ -78,32 +93,32 @@
 .input-filtro {
   width: 100%;
   padding: 0.875rem 1rem;
-  border: 2px solid #e0e0e0;
-  border-radius: 12px;
+  border: 2px solid var(--gray-200);
+  border-radius: var(--radius-lg);
   font-size: 16px;
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-sans);
   transition: all 0.2s ease;
   background: #fff;
   box-sizing: border-box;
 
   &:focus {
     outline: none;
-    border-color: #667eea;
-    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+    border-color: var(--primary);
+    box-shadow: var(--ring);
   }
-  &::placeholder { color: #999; }
+  &::placeholder { color: var(--gray-400); }
 }
 
 .loading {
   text-align: center;
   padding: 3rem;
-  color: #666;
+  color: var(--gray-500);
 
   .spinner {
     width: 40px;
     height: 40px;
-    border: 4px solid #e0e0e0;
-    border-top-color: #667eea;
+    border: 4px solid var(--gray-200);
+    border-top-color: var(--primary);
     border-radius: 50%;
     animation: spin 1s linear infinite;
     margin: 0 auto 1rem;
@@ -121,21 +136,21 @@
 
 .linha-card {
   background: #fff;
-  border-radius: 12px;
-  border: 1px solid #e9ecef;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--gray-100);
   transition: all 0.2s ease;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  box-shadow: var(--shadow-xs);
   overflow: hidden;
 
-  &:hover { border-color: #667eea; }
+  &:hover { border-color: var(--primary); }
   &.expandido {
-    border-color: #667eea;
-    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+    border-color: var(--primary);
+    box-shadow: 0 4px 12px rgb(var(--primary-rgb) / 0.15);
   }
   &.linha-metropolitana {
     .linha-info .linha-nome,
     .linha-info .linha-pc { 
-      color: #dc3545 !important; 
+      color: var(--danger) !important; 
     }
   }
 }
@@ -156,7 +171,7 @@
 
     .linha-nome {
       font-weight: 600;
-      color: #1a1a2e;
+      color: var(--navy-950);
       font-size: 0.95rem;
       white-space: nowrap;
       overflow: hidden;
@@ -165,7 +180,7 @@
 
     .linha-pc {
       font-size: 0.8rem;
-      color: #666;
+      color: var(--gray-500);
     }
   }
 }
@@ -173,23 +188,23 @@
 .btn-expandir {
   width: 36px;
   height: 36px;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   border: none;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   transition: all 0.2s ease;
-  background: #f0f0f0;
+  background: var(--gray-100);
   flex-shrink: 0;
 
-  ng-icon { font-size: 1rem; color: #666; }
-  &:hover { background: #667eea; ng-icon { color: white; } }
+  ng-icon { font-size: 1rem; color: var(--gray-500); }
+  &:hover { background: var(--primary); ng-icon { color: white; } }
 }
 
 .linha-detalhes {
   padding: 0 1rem 1rem;
-  border-top: 1px solid #e9ecef;
+  border-top: 1px solid var(--gray-100);
   animation: slideDown 0.2s ease;
 }
 
@@ -200,7 +215,7 @@
 
 .detalhe-item {
   padding: 0.75rem 0;
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid var(--gray-100);
 
   &:last-child { border-bottom: none; }
 
@@ -208,7 +223,7 @@
     display: block;
     font-size: 0.75rem;
     font-weight: 600;
-    color: #667eea;
+    color: var(--primary);
     text-transform: uppercase;
     margin-bottom: 0.35rem;
   }
@@ -216,7 +231,7 @@
   .detalhe-valor {
     display: block;
     font-size: 0.9rem;
-    color: #333;
+    color: var(--gray-800);
     line-height: 1.5;
     word-break: break-word;
   }
@@ -225,22 +240,22 @@
 .sem-resultados, .instrucao {
   text-align: center;
   padding: 3rem 2rem;
-  color: #666;
+  color: var(--gray-500);
   font-size: 0.95rem;
 }
 
-.instrucao { color: #999; }
+.instrucao { color: var(--gray-400); }
 
 .info-metropolitano {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   padding: 0.75rem 1rem;
-  background: #fff3cd;
-  border: 1px solid #ffc107;
-  border-radius: 8px;
+  background: var(--warning-soft);
+  border: 1px solid var(--warning);
+  border-radius: var(--radius-md);
   font-size: 0.85rem;
-  color: #856404;
+  color: var(--warning-strong);
   margin-top: 1.5rem;
 
   .info-icon {

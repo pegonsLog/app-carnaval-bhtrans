@@ -1,18 +1,15 @@
 .menu-container {
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-sans);
   padding: 2rem 2rem;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  background: linear-gradient(145deg, rgba(26, 26, 46, 0.85) 0%, rgba(22, 33, 62, 0.9) 50%, rgba(15, 52, 96, 0.85) 100%);
-  backdrop-filter: blur(10px);
-  border-radius: 24px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 
-    0 8px 32px rgba(0, 0, 0, 0.3),
-    0 0 0 1px rgba(255, 255, 255, 0.05) inset,
-    0 -2px 20px rgba(102, 126, 234, 0.1) inset;
+  background: rgb(255 255 255 / 0.06);
+  backdrop-filter: blur(14px);
+  border-radius: var(--radius-2xl);
+  border: 1px solid rgb(255 255 255 / 0.12);
+  box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.08);
   margin: 1rem auto;
   max-width: 550px;
 
@@ -22,7 +19,7 @@
     color: white;
     margin-bottom: 0.75rem;
     text-align: center;
-    text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    text-shadow: var(--shadow-lg);
   }
 
   .menu-subtitulo {
@@ -36,15 +33,18 @@
   .cards-container {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 1.5rem;
+    gap: 1rem;
     width: 100%;
     max-width: 500px;
   }
 
   .menu-card {
-    background: rgba(255, 255, 255, 0.97);
+    --tile: #4f46e5;
+    --tile-bg: #eef2ff;
+
+    background: rgb(255 255 255 / 0.97);
     backdrop-filter: blur(20px);
-    border-radius: 16px;
+    border-radius: var(--radius-xl);
     padding: 1.5rem 1rem;
     cursor: pointer;
     transition: all 0.3s ease;
@@ -59,41 +59,61 @@
 
     &:hover {
       transform: translateY(-4px);
-      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.25);
-      background: rgba(255, 255, 255, 1);
+      box-shadow: 0 20px 48px -12px rgb(0 0 0 / 0.45);
+      background: white;
 
       .card-icon {
-        transform: scale(1.1);
+        transform: scale(1.08) rotate(-4deg);
       }
+    }
+
+    &:nth-child(1) {
+      --tile: #d97706;
+      --tile-bg: #fffbeb;
+    }
+
+    &:nth-child(2) {
+      --tile: #4f46e5;
+      --tile-bg: #eef2ff;
+    }
+
+    &:nth-child(3) {
+      --tile: #db2777;
+      --tile-bg: #fdf2f8;
+    }
+
+    &:nth-child(4) {
+      --tile: #059669;
+      --tile-bg: #ecfdf5;
     }
 
     .card-icon {
       width: 48px;
       height: 48px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      border-radius: var(--radius-lg);
+      background: var(--tile-bg);
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 1rem;
-      transition: all 0.3s ease;
+      margin-bottom: 0.9rem;
+      transition: transform 0.3s ease;
 
       ng-icon {
         font-size: 1.4rem;
-        color: white;
+        color: var(--tile);
       }
     }
 
     .card-titulo {
       font-size: 1rem;
       font-weight: 700;
-      color: #2d3748;
+      color: var(--gray-900);
       margin-bottom: 0.5rem;
     }
 
     .card-descricao {
       font-size: 0.75rem;
-      color: #718096;
+      color: var(--gray-500);
       line-height: 1.4;
     }
   }
@@ -148,7 +168,7 @@
   .menu-container {
     padding: 1.25rem 1rem;
     margin: 0.25rem;
-    border-radius: 16px;
+    border-radius: var(--radius-xl);
   }
 
   .menu-container .cards-container {

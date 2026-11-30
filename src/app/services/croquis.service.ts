@@ -63,6 +63,12 @@ export class CroquisService {
     return croquis.sort((a, b) => this.tempo(a.criadoEm) - this.tempo(b.criadoEm));
   }
 
+  /** IDs dos blocos que têm pelo menos um croqui. */
+  async blocosComCroqui(): Promise<Set<string>> {
+    const snapshot = await getDocs(collection(this.firestore, this.colecao));
+    return new Set(snapshot.docs.map((d) => (d.data() as Croqui).blocoId).filter(Boolean));
+  }
+
   /** Documento do bloco (coleção `blocos`). */
   async obterBloco(blocoId: string): Promise<any | null> {
     const snapshot = await getDoc(doc(this.firestore, 'blocos', blocoId));

@@ -1,27 +1,168 @@
-/* You can add global styles to this file, and also import other style files */
+/*
+ * Estilos globais do app.
+ * Cores, raios, sombras e fonte ficam nas variáveis abaixo e são usados por
+ * todos os componentes: para mudar a aparência do app, mude aqui.
+ */
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+:root {
+  /* Marca */
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --primary-rgb: 79 70 229;
+  --primary-soft: #eef2ff;
+  --primary-soft-2: #e0e7ff;
+  --primary-ink: #1e1b4b;
+  --accent: #7c3aed;
+  --accent-hover: #6d28d9;
+  --accent-rgb: 124 58 237;
+  --grad-primary: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  --grad-dark: linear-gradient(135deg, #0b1023 0%, #151a3d 55%, #1e1b4b 100%);
+  /* Faixa colorida de carnaval (detalhes de destaque) */
+  --grad-carnaval: linear-gradient(90deg, #f43f5e 0%, #f59e0b 25%, #10b981 50%, #3b82f6 75%, #8b5cf6 100%);
+
+  /* Neutros */
+  --gray-50: #f8fafc;
+  --gray-100: #f1f5f9;
+  --gray-200: #e2e8f0;
+  --gray-300: #cbd5e1;
+  --gray-400: #94a3b8;
+  --gray-500: #64748b;
+  --gray-600: #475569;
+  --gray-700: #334155;
+  --gray-800: #1e293b;
+  --gray-900: #0f172a;
+
+  /* Fundos escuros */
+  --navy-950: #0b1023;
+  --navy-900: #131a3a;
+  --navy-800: #1e1b4b;
+
+  /* Estados */
+  --success: #059669;
+  --success-hover: #047857;
+  --success-2: #10b981;
+  --success-soft: #ecfdf5;
+  --success-border: #a7f3d0;
+  --success-strong: #065f46;
+  --success-rgb: 5 150 105;
+  --grad-success: linear-gradient(135deg, #059669 0%, #10b981 100%);
+
+  --danger: #dc2626;
+  --danger-hover: #b91c1c;
+  --danger-soft: #fef2f2;
+  --danger-border: #fecaca;
+  --danger-strong: #991b1b;
+  --danger-rgb: 220 38 38;
+  --grad-danger: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+
+  --warning: #f59e0b;
+  --warning-hover: #d97706;
+  --warning-soft: #fffbeb;
+  --warning-border: #fde68a;
+  --warning-strong: #92400e;
+  --warning-rgb: 245 158 11;
+
+  --info: #0891b2;
+  --info-hover: #0e7490;
+  --info-soft: #ecfeff;
+  --info-strong: #155e75;
+
+  --blue: #3b82f6;
+  --blue-hover: #2563eb;
+  --blue-strong: #1d4ed8;
+  --blue-soft: #eff6ff;
+  --blue-border: #bfdbfe;
+  --grad-blue: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+
+  --orange: #f97316;
+  --orange-hover: #ea580c;
+  --pink: #db2777;
+  --pink-hover: #be185d;
+  --teal: #0d9488;
+  --teal-hover: #0f766e;
+
+  /* Superfícies */
+  --app-bg: #f4f6fb;
+  --surface: #ffffff;
+  --border: #e2e8f0;
+
+  /* Formas */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-2xl: 24px;
+
+  /* Sombras */
+  --shadow-xs: 0 1px 2px rgb(15 23 42 / 0.05);
+  --shadow-sm: 0 1px 3px rgb(15 23 42 / 0.08), 0 1px 2px rgb(15 23 42 / 0.04);
+  --shadow-md: 0 10px 30px -10px rgb(15 23 42 / 0.18), 0 2px 6px rgb(15 23 42 / 0.05);
+  --shadow-lg: 0 18px 40px -14px rgb(15 23 42 / 0.28);
+  --shadow-xl: 0 30px 70px -20px rgb(15 23 42 / 0.45), 0 0 0 1px rgb(15 23 42 / 0.05);
+  --shadow-primary: 0 8px 20px -8px rgb(var(--primary-rgb) / 0.6);
+  --shadow-primary-lg: 0 16px 32px -10px rgb(var(--primary-rgb) / 0.6);
+  --shadow-success: 0 8px 20px -8px rgb(var(--success-rgb) / 0.6);
+  --shadow-warning: 0 8px 20px -8px rgb(var(--warning-rgb) / 0.55);
+  --ring: 0 0 0 4px rgb(var(--primary-rgb) / 0.16);
+
+  --font-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
-* {
-  font-family: 'Montserrat', sans-serif;
-}
+/*
+ * Base do app numa camada (layer): os estilos dos componentes sempre ganham
+ * destas regras, e o editor de croquis (Tailwind) também.
+ */
+@layer app-base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
 
-html {
-  -webkit-text-size-adjust: 100%;
-  -ms-text-size-adjust: 100%;
-  touch-action: manipulation;
-}
+  * {
+    font-family: var(--font-sans);
+  }
 
-body {
-  margin: 0;
-  padding: 0;
-  font-family: 'Montserrat', sans-serif;
-  min-height: 100vh;
-  -webkit-overflow-scrolling: touch;
+  html {
+    -webkit-text-size-adjust: 100%;
+    -ms-text-size-adjust: 100%;
+    touch-action: manipulation;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    background: var(--app-bg);
+    color: var(--gray-800);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    letter-spacing: -0.015em;
+  }
+
+  ::selection {
+    background: rgb(var(--primary-rgb) / 0.18);
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--primary-rgb) / 0.65);
+    outline-offset: 2px;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--gray-300) transparent;
+  }
 }
 
 /* Previne zoom em inputs no iOS */

@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { heroArrowLeft, heroPlus, heroPencilSquare, heroTrash, heroMap } from '@ng-icons/heroicons/outline';
+import { heroArrowLeft, heroPlus, heroPencilSquare, heroTrash, heroMap, heroDocumentDuplicate } from '@ng-icons/heroicons/outline';
 import { ConfirmModalComponent } from '../../components/confirm-modal/confirm-modal';
 import { CroquisService } from '../../services/croquis.service';
 import { Croqui, MAX_CROQUIS_POR_BLOCO } from '../../interfaces/croqui.interface';
@@ -10,7 +10,7 @@ import { Croqui, MAX_CROQUIS_POR_BLOCO } from '../../interfaces/croqui.interface
 @Component({
   selector: 'app-croquis-bloco',
   imports: [NgIcon, ConfirmModalComponent],
-  viewProviders: [provideIcons({ heroArrowLeft, heroPlus, heroPencilSquare, heroTrash, heroMap })],
+  viewProviders: [provideIcons({ heroArrowLeft, heroPlus, heroPencilSquare, heroTrash, heroMap, heroDocumentDuplicate })],
   templateUrl: './croquis-bloco.html',
   styleUrl: './croquis-bloco.scss',
 })
@@ -26,6 +26,8 @@ export class CroquisBlocoComponent implements OnInit {
   readonly croquis = signal<Croqui[]>([]);
   readonly paraExcluir = signal<Croqui | null>(null);
   readonly excluindo = signal(false);
+  /** ID do croqui que está sendo duplicado. */
+  readonly duplicando = signal<string | null>(null);
 
   private blocoId = '';
 
@@ -63,6 +65,30 @@ export class CroquisBlocoComponent implements OnInit {
 
   editar(croqui: Croqui): void {
     this.router.navigate(['/croquis', this.blocoId, croqui.id]);
+  }
+
+  /** Cria uma cópia do croqui (fica no fim da lista, com "(cópia)" no nome). */
+  async duplicar(croqui: Croqui): Promise<void> {
+    if (!this.podeCriar || this.duplicando()) return;
+    this.duplicando.set(croqui.id!);
+    try {
+      await this.croquisService.duplicar(croqui, this.nomeDaCopia(croqui.nome));
+      this.croquis.set(await this.croquisService.listarPorBloco(this.blocoId));
+    } catch (e: any) {
+      console.error('Erro ao duplicar croqui:', e);
+      alert(e?.message || 'Não foi possível duplicar o croqui.');
+    } finally {
+      this.duplicando.set(null);
+    }
+  }
+
+  /** "Desvios" → "Desvios (cópia)"; se já existir, "Desvios (cópia 2)" e assim por diante. */
+  private nomeDaCopia(nome: string): string {
+    const base = (nome || 'Croqui').replace(/\s*\(cópia(?: \d+)?\)$/, '').trim();
+    const usados = new Set(this.croquis().map((c) => c.nome));
+    let candidato = `${base} (cópia)`;
+    for (let n = 2; usados.has(candidato); n++) candidato = `${base} (cópia ${n})`;
+    return candidato.slice(0, 80);
   }
 
   async confirmarExclusao(): Promise<void> {

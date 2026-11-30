@@ -191,11 +191,12 @@
 
 .card-acoes {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
   padding: 0.75rem 1rem 1rem;
 
   .acao {
-    flex: 1;
+    flex: 1 1 auto;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -215,6 +216,20 @@
 
     &:hover {
       background: var(--primary-soft-2);
+    }
+  }
+
+  .duplicar {
+    background: #f5f3ff;
+    color: #6d28d9;
+
+    &:hover:not(:disabled) {
+      background: #ede9fe;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
     }
   }
 

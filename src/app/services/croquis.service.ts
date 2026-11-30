@@ -133,6 +133,25 @@ export class CroquisService {
     return docRef.id;
   }
 
+  /**
+   * Cria um croqui novo no mesmo bloco, com o mesmo conteúdo e a mesma imagem
+   * do original, e devolve o ID da cópia.
+   */
+  async duplicar(croqui: Croqui, nome: string): Promise<string> {
+    const [dados, imagem] = await Promise.all([
+      this.carregarDados(croqui),
+      getBytes(ref(this.storage, croqui.imagemPath)),
+    ]);
+    return this.salvar({
+      blocoId: croqui.blocoId,
+      nome,
+      dados: dados && typeof dados === 'object' ? { ...(dados as object), name: nome } : dados,
+      imagem: new Blob([imagem], { type: 'image/jpeg' }),
+      larguraImagem: croqui.larguraImagem,
+      alturaImagem: croqui.alturaImagem,
+    });
+  }
+
   /** Remove os arquivos e o documento do croqui. */
   async excluir(croqui: Croqui): Promise<void> {
     for (const path of [croqui.dadosPath, croqui.imagemPath]) {

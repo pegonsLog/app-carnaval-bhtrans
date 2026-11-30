@@ -59,6 +59,12 @@
                 <ng-icon name="heroPencilSquare"></ng-icon>
                 <span>Editar</span>
               </button>
+              <button class="acao duplicar" (click)="duplicar(croqui)"
+                [disabled]="!podeCriar || duplicando() !== null"
+                [title]="podeCriar ? 'Criar uma cópia para fazer outra versão' : 'Limite de ' + limite + ' croquis por bloco'">
+                <ng-icon name="heroDocumentDuplicate"></ng-icon>
+                <span>{{ duplicando() === croqui.id ? 'Duplicando...' : 'Duplicar' }}</span>
+              </button>
               <button class="acao excluir" (click)="paraExcluir.set(croqui)" title="Excluir">
                 <ng-icon name="heroTrash"></ng-icon>
                 <span>Excluir</span>

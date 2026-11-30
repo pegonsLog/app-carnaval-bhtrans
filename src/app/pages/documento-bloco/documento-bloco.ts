@@ -10,6 +10,8 @@ import { CapasService } from '../../services/capas';
 import { DocxExportService } from '../../services/docx-export.service';
 import { AuthService } from '../../services/auth.service';
 import { Capa } from '../../interfaces/capa.interface';
+import { Croqui } from '../../interfaces/croqui.interface';
+import { CroquisService } from '../../services/croquis.service';
 
 @Component({
   selector: 'app-documento-bloco',
@@ -25,6 +27,8 @@ export class DocumentoBlocoComponent implements OnInit {
   markdownContent = '';
   mapEmbedUrl = '';
   safeMapUrl: SafeResourceUrl | null = null;
+  croquis: Croqui[] = [];
+  exportandoDocx = false;
 
   isLoading = true;
   errorMessage = '';
@@ -41,7 +45,8 @@ export class DocumentoBlocoComponent implements OnInit {
     private authService: AuthService,
     private storage: Storage,
     private ngZone: NgZone,
-    private sanitizer: DomSanitizer
+    private sanitizer: DomSanitizer,
+    public croquisService: CroquisService
   ) {
     // Captura o estado da navegação
     const navigation = this.router.getCurrentNavigation();
@@ -81,6 +86,13 @@ export class DocumentoBlocoComponent implements OnInit {
       // Carrega dados do MyMaps se existir
       if (this.bloco.percursoUrl) {
         await this.carregarMymaps();
+      }
+
+      // Carrega os croquis do bloco
+      try {
+        this.croquis = await this.croquisService.listarPorBloco(blocoId);
+      } catch (error) {
+        console.error('Erro ao carregar croquis:', error);
       }
 
       // Usa a URL de embed do My Maps salva no bloco (prioridade)
@@ -356,11 +368,17 @@ export class DocumentoBlocoComponent implements OnInit {
   }
 
   async exportarDocx() {
-    if (!this.bloco) return;
+    if (!this.bloco || this.exportandoDocx) return;
+    this.exportandoDocx = true;
     try {
-      await this.docxExportService.exportarDocumento(this.bloco, this.capa, this.parsedMymaps);
+      const croquis = this.croquis.length > 0
+        ? await this.croquisService.carregarImagens(this.bloco.id)
+        : [];
+      await this.docxExportService.exportarDocumento(this.bloco, this.capa, this.parsedMymaps, croquis);
     } catch (error) {
       console.error('Erro ao exportar DOCX:', error);
+    } finally {
+      this.exportandoDocx = false;
     }
   }
 

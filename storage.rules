@@ -16,6 +16,12 @@ service firebase.storage {
       allow delete: if true;
     }
 
+    // Croquis dos blocos: arquivo do croqui (.json) e imagem (.jpg)
+    match /croquis/{allPaths=**} {
+      allow read: if true;
+      allow write: if request.resource.size < 20 * 1024 * 1024;
+      allow delete: if true;
+    }
     // Bloqueia acesso a outros caminhos
     match /{allPaths=**} {
       allow read, write: if false;

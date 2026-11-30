@@ -1,0 +1,16 @@
+import { inject } from '@angular/core';
+import { Router, CanActivateFn } from '@angular/router';
+import { AuthService } from '../services/auth.service';
+
+/** Só usuários com perfil administrador. */
+export const adminGuard: CanActivateFn = () => {
+    const authService = inject(AuthService);
+    const router = inject(Router);
+
+    if (authService.isAdmin) {
+        return true;
+    }
+
+    router.navigate([authService.isLogado ? '/admin' : '/']);
+    return false;
+};

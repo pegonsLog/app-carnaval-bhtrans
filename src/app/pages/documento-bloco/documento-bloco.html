@@ -7,9 +7,9 @@
     </button>
     <h1>Documento do Bloco</h1>
     <div class="header-buttons">
-      <button class="btn-exportar" (click)="exportarDocx()" [disabled]="isLoading">
+      <button class="btn-exportar" (click)="exportarDocx()" [disabled]="isLoading || exportandoDocx">
         <ng-icon name="heroDocumentArrowDown"></ng-icon>
-        <span class="btn-text">Exportar DOCX</span>
+        <span class="btn-text">{{ exportandoDocx ? 'Gerando...' : 'Exportar DOCX' }}</span>
       </button>
       <button class="btn-imprimir" (click)="imprimir()" [disabled]="isLoading">
         <ng-icon name="heroPrinter"></ng-icon>
@@ -310,6 +310,22 @@
       <div class="doc-footer">
         <p>Mapa gerado a partir do Google My Maps</p>
         <p class="map-url no-print" *ngIf="mapEmbedUrl">URL: {{ mapEmbedUrl }}</p>
+      </div>
+    </div>
+
+    <!-- PÁGINAS: CROQUIS (um por página) -->
+    <div class="a4-page croqui-page" *ngFor="let croqui of croquis; let i = index">
+      <div class="doc-header">
+        <div class="header-text">
+          <h1>CROQUI {{ i + 1 }} - {{ croqui.nome | uppercase }}</h1>
+        </div>
+      </div>
+      <div class="croqui-bloco-info">
+        <span><strong>Bloco:</strong> {{ bloco.nomeDoBloco || '-' }}</span>
+        <span><strong>Data do Desfile:</strong> {{ formatDate(bloco.dataDoDesfile) }}</span>
+      </div>
+      <div class="croqui-imagem">
+        <img [src]="croquisService.urlImagem(croqui)" [alt]="croqui.nome" />
       </div>
     </div>
 

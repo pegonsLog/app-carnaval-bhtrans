@@ -1,0 +1,20 @@
+@if (carregando()) {
+  <div class="estado">
+    <div class="spinner"></div>
+    <p>Carregando croqui...</p>
+  </div>
+} @else if (erro()) {
+  <div class="estado">
+    <p class="erro">{{ erro() }}</p>
+    <button class="btn-voltar" (click)="voltarParaLista()">Voltar para os croquis do bloco</button>
+  </div>
+} @else {
+  <app-croqui-editor
+    [blocoNome]="blocoNome()"
+    [blocoData]="blocoData()"
+    [initial]="inicial()"
+    [nomeInicial]="nomeInicial()"
+    [save]="salvar"
+    (voltar)="voltarParaLista()"
+  />
+}

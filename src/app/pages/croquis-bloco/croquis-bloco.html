@@ -1,0 +1,83 @@
+<div class="croquis-container">
+  <div class="topo">
+    <button class="btn-voltar" (click)="voltar()">
+      <ng-icon name="heroArrowLeft"></ng-icon>
+      <span>Voltar</span>
+    </button>
+    <div class="titulo">
+      <h1>Croquis do Bloco</h1>
+      @if (bloco(); as b) {
+        <p class="bloco-info">
+          <strong>{{ b.nomeDoBloco || '-' }}</strong>
+          <span class="separador">·</span>
+          Desfile: {{ formatarData(b.dataDoDesfile) }}
+        </p>
+      }
+    </div>
+    @if (!carregando() && !erro()) {
+      <button class="btn-novo" (click)="novo()" [disabled]="!podeCriar"
+        [title]="podeCriar ? 'Criar um croqui para este bloco' : 'Limite de ' + limite + ' croquis por bloco'">
+        <ng-icon name="heroPlus"></ng-icon>
+        <span>Novo Croqui</span>
+      </button>
+    }
+  </div>
+
+  @if (carregando()) {
+    <div class="estado">
+      <div class="spinner"></div>
+      <p>Carregando croquis...</p>
+    </div>
+  } @else if (erro()) {
+    <div class="estado erro">{{ erro() }}</div>
+  } @else {
+    <p class="contagem">{{ croquis().length }} de {{ limite }} croquis</p>
+
+    @if (croquis().length === 0) {
+      <div class="estado vazio">
+        <ng-icon name="heroMap" class="icone-vazio"></ng-icon>
+        <p>Nenhum croqui cadastrado para este bloco.</p>
+        <p class="dica">Clique em "Novo Croqui" para criar o primeiro.</p>
+      </div>
+    } @else {
+      <div class="grade">
+        @for (croqui of croquis(); track croqui.id) {
+          <div class="card">
+            <button class="miniatura" (click)="editar(croqui)" title="Editar croqui">
+              @if (croqui.imagemUrl) {
+                <img [src]="croquisService.urlImagem(croqui)" [alt]="croqui.nome" loading="lazy" />
+              } @else {
+                <span class="sem-imagem">Sem imagem</span>
+              }
+            </button>
+            <div class="card-corpo">
+              <h3 [title]="croqui.nome">{{ croqui.nome }}</h3>
+              <p class="atualizado">Atualizado em {{ formatarDataHora(croqui.atualizadoEm) }}</p>
+            </div>
+            <div class="card-acoes">
+              <button class="acao editar" (click)="editar(croqui)" title="Editar">
+                <ng-icon name="heroPencilSquare"></ng-icon>
+                <span>Editar</span>
+              </button>
+              <button class="acao excluir" (click)="paraExcluir.set(croqui)" title="Excluir">
+                <ng-icon name="heroTrash"></ng-icon>
+                <span>Excluir</span>
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  }
+</div>
+
+@if (paraExcluir(); as croqui) {
+  <app-confirm-modal
+    titulo="Excluir croqui"
+    [mensagem]="'Deseja excluir o croqui &quot;' + croqui.nome + '&quot;? Ele também sairá do documento do bloco.'"
+    [textoBotaoConfirmar]="excluindo() ? 'Excluindo...' : 'Excluir'"
+    tipo="danger"
+    (confirmar)="confirmarExclusao()"
+    (cancelar)="paraExcluir.set(null)">
+  </app-confirm-modal>
+}

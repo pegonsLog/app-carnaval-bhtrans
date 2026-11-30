@@ -14,7 +14,8 @@ import {
   heroFlag,
   heroNoSymbol,
   heroSquare3Stack3d,
-  heroExclamationTriangle
+  heroExclamationTriangle,
+  heroPencilSquare
 } from '@ng-icons/heroicons/outline';
 import { AuthService } from '../../services/auth.service';
 
@@ -34,7 +35,8 @@ import { AuthService } from '../../services/auth.service';
     heroFlag,
     heroNoSymbol,
     heroSquare3Stack3d,
-    heroExclamationTriangle
+    heroExclamationTriangle,
+    heroPencilSquare
   })],
   templateUrl: './bloco-acoes-modal.html',
   styleUrl: './bloco-acoes-modal.scss'
@@ -56,6 +58,7 @@ export class BlocoAcoesModalComponent {
   @Output() gerenciarFechamentos = new EventEmitter<any>();
   @Output() gerenciarReservasArea = new EventEmitter<any>();
   @Output() gerenciarSinalizacoes = new EventEmitter<any>();
+  @Output() gerenciarCroquis = new EventEmitter<any>();
 
   get numeroInscricao(): string {
     return this.bloco?.numeroInscricao || '-';
@@ -134,5 +137,9 @@ export class BlocoAcoesModalComponent {
 
   onGerenciarSinalizacoes() {
     this.gerenciarSinalizacoes.emit(this.bloco);
+  }
+
+  onGerenciarCroquis() {
+    this.gerenciarCroquis.emit(this.bloco);
   }
 }

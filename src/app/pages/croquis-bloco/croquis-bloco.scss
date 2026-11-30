@@ -1,0 +1,239 @@
+.croquis-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.topo {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+
+  .titulo {
+    flex: 1;
+    min-width: 200px;
+
+    h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      color: #333;
+    }
+  }
+
+  .bloco-info {
+    margin: 0.25rem 0 0;
+    color: #666;
+    font-size: 0.95rem;
+
+    .separador {
+      margin: 0 0.4rem;
+      color: #bbb;
+    }
+  }
+}
+
+.btn-voltar,
+.btn-novo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.6rem 1rem;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, opacity 0.2s;
+
+  ng-icon {
+    font-size: 1.1rem;
+  }
+}
+
+.btn-voltar {
+  background: #f1f1f1;
+  color: #444;
+
+  &:hover {
+    background: #e4e4e4;
+  }
+}
+
+.btn-novo {
+  background: #667eea;
+  color: white;
+
+  &:hover:not(:disabled) {
+    background: #5568d3;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.contagem {
+  margin: 0 0 1rem;
+  font-size: 0.85rem;
+  color: #888;
+}
+
+.estado {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 3rem 1rem;
+  color: #666;
+  text-align: center;
+
+  &.erro {
+    color: #dc3545;
+    font-weight: 600;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .dica {
+    font-size: 0.85rem;
+    color: #999;
+  }
+
+  .icone-vazio {
+    font-size: 3rem;
+    color: #c5cae9;
+  }
+}
+
+.spinner {
+  width: 36px;
+  height: 36px;
+  border: 4px solid #e0e0e0;
+  border-top-color: #667eea;
+  border-radius: 50%;
+  animation: girar 0.8s linear infinite;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  background: white;
+  border: 1px solid #e6e6e6;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.miniatura {
+  display: block;
+  width: 100%;
+  aspect-ratio: 277 / 180;
+  padding: 0;
+  border: none;
+  border-bottom: 1px solid #eee;
+  background: #f5f5f5;
+  cursor: pointer;
+  overflow: hidden;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.2s;
+  }
+
+  &:hover img {
+    transform: scale(1.03);
+  }
+
+  .sem-imagem {
+    color: #aaa;
+    font-size: 0.85rem;
+  }
+}
+
+.card-corpo {
+  padding: 0.75rem 1rem 0.25rem;
+
+  h3 {
+    margin: 0;
+    font-size: 1rem;
+    color: #333;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .atualizado {
+    margin: 0.25rem 0 0;
+    font-size: 0.8rem;
+    color: #888;
+  }
+}
+
+.card-acoes {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem 1rem;
+
+  .acao {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    padding: 0.45rem;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .editar {
+    background: #eef0fd;
+    color: #4a5bd4;
+
+    &:hover {
+      background: #e0e4fb;
+    }
+  }
+
+  .excluir {
+    background: #fdecee;
+    color: #c82333;
+
+    &:hover {
+      background: #fbdde1;
+    }
+  }
+}
+
+@media (max-width: 600px) {
+  .croquis-container {
+    padding: 1rem;
+  }
+
+  .topo .titulo h1 {
+    font-size: 1.25rem;
+  }
+}

@@ -496,6 +496,11 @@ export class BlocosListComponent implements OnInit {
     this.blocoParaCrudAgentes = bloco;
   }
 
+  onAcaoGerenciarCroquis(bloco: any) {
+    this.blocoParaAcoes = null;
+    this.router.navigate(['/croquis', bloco.id]);
+  }
+
   onAcaoGerenciarDesvios(bloco: any) {
     this.blocoAcoesAtivo = bloco;
     this.blocoParaAcoes = null;

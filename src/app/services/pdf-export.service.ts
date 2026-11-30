@@ -3,6 +3,7 @@ import { Storage, ref, getBytes } from '@angular/fire/storage';
 import { jsPDF } from 'jspdf';
 import { Capa } from '../interfaces/capa.interface';
 import { CapasService } from './capas';
+import { CroquisService, ImagemCroqui } from './croquis.service';
 
 @Injectable({
     providedIn: 'root',
@@ -15,7 +16,8 @@ export class PdfExportService {
 
     constructor(
         private storage: Storage,
-        private capasService: CapasService
+        private capasService: CapasService,
+        private croquisService: CroquisService
     ) { }
 
     async exportarPdf(bloco: any): Promise<void> {
@@ -51,6 +53,10 @@ export class PdfExportService {
         if (parsedMymaps?.secoes?.length > 0) {
             this.criarDadosOperacionais(doc, bloco, parsedMymaps, currentY);
         }
+
+        // Croquis (um por página)
+        const croquis = await this.croquisService.carregarImagens(bloco.id);
+        croquis.forEach((item, i) => this.criarPaginaCroqui(doc, bloco, item, i));
 
         // Salva o PDF
         const nomeArquivo = `${bloco.nomeDoBloco || 'documento'}.pdf`.replace(
@@ -403,6 +409,32 @@ export class PdfExportService {
 
             y += 5;
         }
+    }
+
+    private criarPaginaCroqui(doc: jsPDF, bloco: any, item: ImagemCroqui, indice: number): void {
+        const { croqui, dataUrl } = item;
+        doc.addPage();
+        let y = this.MARGIN + 5;
+        y = this.criarSecao(doc, `CROQUI ${indice + 1} - ${(croqui.nome || '').toUpperCase()}`, y);
+        y = this.campoValor(doc, 'Bloco', bloco.nomeDoBloco, y);
+        y = this.campoValor(doc, 'Data do Desfile', this.formatarDataFirestore(bloco.dataDoDesfile), y);
+        y += 3;
+
+        const proporcao = croqui.larguraImagem && croqui.alturaImagem
+            ? croqui.alturaImagem / croqui.larguraImagem
+            : 180 / 277;
+        let largura = this.CONTENT_WIDTH;
+        let altura = largura * proporcao;
+        const alturaMaxima = this.PAGE_HEIGHT - this.MARGIN - y;
+        if (altura > alturaMaxima) {
+            altura = alturaMaxima;
+            largura = altura / proporcao;
+        }
+        const x = this.MARGIN + (this.CONTENT_WIDTH - largura) / 2;
+        doc.addImage(dataUrl, 'JPEG', x, y, largura, altura, undefined, 'FAST');
+        doc.setDrawColor(200, 200, 200);
+        doc.setLineWidth(0.2);
+        doc.rect(x, y, largura, altura);
     }
 
     private criarSecao(doc: jsPDF, titulo: string, y: number): number {

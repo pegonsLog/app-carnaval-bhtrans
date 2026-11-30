@@ -21,7 +21,9 @@ export class App {
         const url = event.urlAfterRedirects;
         // Esconde header no login, página pública e páginas de busca/mapa (que têm header próprio)
         const paginasSemHeader = ['/login', '/busca-bloco', '/busca-regional', '/busca-data', '/mapa'];
-        this.mostrarHeader = url !== '/' && !paginasSemHeader.some(p => url.startsWith(p));
+        // Editor de croquis (/croquis/:blocoId/:croquiId) ocupa a tela inteira
+        const editorCroqui = /^\/croquis\/[^/]+\/[^/?#]+/.test(url);
+        this.mostrarHeader = url !== '/' && !editorCroqui && !paginasSemHeader.some(p => url.startsWith(p));
       });
   }
 }

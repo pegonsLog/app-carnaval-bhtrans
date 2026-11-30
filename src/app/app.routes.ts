@@ -19,6 +19,8 @@ import { MapaComponent } from './pages/mapa/mapa';
 import { LinhaTcUploadComponent } from './components/linha-tc-upload/linha-tc-upload';
 import { LinhaTcListComponent } from './components/linha-tc-list/linha-tc-list';
 import { authGuard } from './guards/auth.guard';
+import { adminGuard } from './guards/admin.guard';
+import { CroquisBlocoComponent } from './pages/croquis-bloco/croquis-bloco';
 
 export const routes: Routes = [
     {
@@ -116,6 +118,19 @@ export const routes: Routes = [
         path: 'linhas-tc/importar',
         component: LinhaTcUploadComponent,
         canActivate: [authGuard]
+    },
+    {
+        path: 'croquis/:blocoId',
+        component: CroquisBlocoComponent,
+        canActivate: [adminGuard]
+    },
+    {
+        // Editor de croquis (cópia do app croquis-bh), carregado só quando aberto
+        path: 'croquis/:blocoId/:croquiId',
+        loadComponent: () =>
+            import('./pages/croqui-editor-page/croqui-editor-page').then(m => m.CroquiEditorPageComponent),
+        canActivate: [adminGuard],
+        canDeactivate: [(page: { podeSair(): boolean }) => page.podeSair()]
     },
     {
         path: '**',

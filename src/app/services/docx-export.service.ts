@@ -12,15 +12,22 @@ import {
   TableCell,
   WidthType,
   BorderStyle,
+  ImageRun,
 } from 'docx';
 import { saveAs } from 'file-saver';
 import { Capa } from '../interfaces/capa.interface';
+import { ImagemCroqui } from './croquis.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class DocxExportService {
-  async exportarDocumento(bloco: any, capa: Capa | null, parsedMymaps: any): Promise<void> {
+  async exportarDocumento(
+    bloco: any,
+    capa: Capa | null,
+    parsedMymaps: any,
+    croquis: ImagemCroqui[] = []
+  ): Promise<void> {
     const sections: Paragraph[] = [];
 
     // PÁGINA 1: CAPA
@@ -35,6 +42,13 @@ export class DocxExportService {
     if (parsedMymaps?.secoes?.length > 0) {
       sections.push(...this.criarDadosOperacionais(bloco, parsedMymaps));
     }
+
+    // CROQUIS (um por página). Os dados do bloco já terminam com quebra de página;
+    // os dados operacionais não.
+    const temOperacionais = parsedMymaps?.secoes?.length > 0;
+    croquis.forEach((item, i) =>
+      sections.push(...this.criarCroqui(bloco, item, i, i > 0 || temOperacionais))
+    );
 
     const doc = new Document({
       sections: [
@@ -225,6 +239,32 @@ export class DocxExportService {
     }
 
     return paragraphs;
+  }
+
+  private criarCroqui(bloco: any, item: ImagemCroqui, indice: number, quebraAntes: boolean): Paragraph[] {
+    const { croqui, bytes } = item;
+    // Largura útil da página A4 com as margens do documento (~17 cm), em pixels a 96 dpi
+    const largura = 640;
+    const proporcao = croqui.larguraImagem && croqui.alturaImagem
+      ? croqui.alturaImagem / croqui.larguraImagem
+      : 180 / 277;
+    return [
+      ...(quebraAntes ? [new Paragraph({ children: [new PageBreak()] })] : []),
+      this.tituloSecao(`CROQUI ${indice + 1} - ${(croqui.nome || '').toUpperCase()}`),
+      this.campoValor('Bloco', bloco.nomeDoBloco),
+      this.campoValor('Data do Desfile', this.formatarDataFirestore(bloco.dataDoDesfile)),
+      new Paragraph({ spacing: { after: 200 } }),
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        children: [
+          new ImageRun({
+            type: 'jpg',
+            data: bytes,
+            transformation: { width: largura, height: Math.round(largura * proporcao) },
+          }),
+        ],
+      }),
+    ];
   }
 
   // Helpers

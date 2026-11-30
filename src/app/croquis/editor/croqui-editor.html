@@ -1,0 +1,316 @@
+<div class="flex h-dvh flex-col bg-gray-100 text-gray-900">
+  <!-- Barra superior -->
+  <header
+    class="ui relative z-30 flex h-14 shrink-0 items-center gap-2.5 border-b border-slate-200 bg-white px-4"
+  >
+    <button type="button" class="icon-btn size-9 shrink-0" title="Voltar para os croquis do bloco" (click)="sair()">
+      <svg [appIcon]="icons.ArrowLeft" class="size-5"></svg>
+    </button>
+    <div class="flex min-w-0 shrink items-center gap-2.5" [title]="store.subtitle()">
+      <span
+        class="grid size-8 shrink-0 place-items-center rounded-lg bg-linear-to-br from-blue-500 to-indigo-600 text-white shadow-sm shadow-blue-600/30 ring-1 ring-white/20 ring-inset"
+      >
+        <svg [appIcon]="icons.Map" class="size-[18px]"></svg>
+      </span>
+      <span class="flex min-w-0 flex-col leading-tight">
+        <span class="max-w-[16rem] truncate text-[14px] font-semibold tracking-tight text-slate-900">
+          {{ blocoNome() || 'Bloco' }}
+        </span>
+        <span class="text-xs text-slate-500">
+          Desfile: {{ blocoData() || '-' }}
+        </span>
+      </span>
+    </div>
+
+    <span class="h-6 w-px shrink-0 bg-slate-200" aria-hidden="true"></span>
+
+    <label class="group relative flex w-36 shrink-0 items-center xl:w-44" title="Nome do croqui">
+      <input
+        class="h-9 w-full truncate rounded-lg border border-transparent bg-transparent pr-8 pl-2.5 text-sm font-semibold text-slate-800 transition outline-none hover:bg-slate-100 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/15"
+        aria-label="Nome do croqui"
+        [value]="store.name()"
+        (change)="store.setName($any($event.target).value)"
+      />
+      <svg
+        [appIcon]="icons.Pencil"
+        class="pointer-events-none absolute right-2.5 size-3.5 text-slate-400 opacity-0 transition group-hover:opacity-100 group-focus-within:opacity-0"
+      ></svg>
+    </label>
+
+    <app-search-box class="max-w-[26rem] min-w-0 flex-1" />
+
+    <form
+      class="flex max-w-[28rem] min-w-0 flex-[1.2] items-center gap-1"
+      (submit)="$event.preventDefault(); goToLink()"
+    >
+      <div class="relative min-w-0 flex-1">
+        <svg
+          [appIcon]="icons.Link"
+          class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-400"
+        ></svg>
+        <input
+          class="input-soft pl-9"
+          [class.pr-3]="!link().trim()"
+          [class.pr-12]="link().trim()"
+          placeholder="Cole um link do BHMap ou coordenadas"
+          title="Link do BHMap ou do Google Maps, ou coordenadas (ex.: -19.92, -43.94)"
+          [value]="link()"
+          (input)="link.set($any($event.target).value)"
+        />
+        @if (link().trim()) {
+          <button
+            type="submit"
+            class="menu-pop absolute top-1/2 right-1 h-7 -translate-y-1/2 rounded-md bg-blue-600 px-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-blue-700"
+          >
+            Ir
+          </button>
+        }
+      </div>
+      <button
+        type="button"
+        class="icon-btn size-9 shrink-0"
+        title="Abrir este local no BHMap"
+        (click)="openBhmap()"
+      >
+        <svg [appIcon]="icons.ExternalLink" class="size-4"></svg>
+      </button>
+    </form>
+
+    <div class="ml-auto flex shrink-0 items-center gap-2">
+      <div class="toolbar-group">
+        <input
+          #openInput
+          type="file"
+          accept=".json,.kml,.kmz,application/json,application/vnd.google-earth.kml+xml,application/vnd.google-earth.kmz"
+          class="hidden"
+          (change)="open(openInput)"
+        />
+        <button
+          type="button"
+          class="toolbar-btn"
+          title="Importar croqui (.croqui.json), KML ou KMZ para este croqui"
+          (click)="openInput.click()"
+        >
+          <svg [appIcon]="icons.FolderOpen" class="size-4"></svg>
+          <span class="hidden min-[1400px]:inline">Importar</span>
+        </button>
+      </div>
+
+      <button
+        type="button"
+        class="btn"
+        [class.btn-primary]="store.dirty()"
+        title="Salvar no documento do bloco (Ctrl+S)"
+        [disabled]="saving() || store.exporting()"
+        (click)="salvar()"
+      >
+        @if (saving()) {
+          <svg [appIcon]="icons.LoaderCircle" class="size-4 animate-spin"></svg>
+          Salvando...
+        } @else {
+          <svg [appIcon]="icons.Save" class="size-4"></svg>
+          Salvar
+        }
+      </button>
+
+      <div class="relative">
+        <button
+          type="button"
+          class="btn"
+          aria-haspopup="menu"
+          [attr.aria-expanded]="exportOpen()"
+          [disabled]="store.exporting()"
+          (click)="exportOpen.set(!exportOpen())"
+        >
+          @if (store.exporting()) {
+            <svg [appIcon]="icons.LoaderCircle" class="size-4 animate-spin"></svg>
+            Gerando...
+          } @else {
+            <svg [appIcon]="icons.Download" class="size-4"></svg>
+            Exportar
+            <svg
+              [appIcon]="icons.ChevronDown"
+              class="-mr-0.5 size-3.5 opacity-80 transition"
+              [class.rotate-180]="exportOpen()"
+            ></svg>
+          }
+        </button>
+        @if (exportOpen()) {
+          <div class="fixed inset-0 z-20" (click)="exportOpen.set(false)"></div>
+          <div
+            role="menu"
+            class="menu-pop absolute top-full right-0 z-30 mt-2 w-[23rem] origin-top-right rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl shadow-slate-900/10"
+          >
+            <p class="section-title px-2.5 pt-1.5 pb-1">Exportar como</p>
+            @for (item of exportItems; track item.id) {
+              <button
+                type="button"
+                role="menuitem"
+                class="flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left transition hover:bg-slate-50"
+                (click)="runExport(item.id)"
+              >
+                <span
+                  class="grid size-9 shrink-0 place-items-center rounded-lg"
+                  [class]="item.tone"
+                >
+                  <svg [appIcon]="item.icon" class="size-[18px]"></svg>
+                </span>
+                <span class="min-w-0">
+                  <span class="block text-sm font-medium text-slate-800">{{ item.label }}</span>
+                  <span class="block text-xs text-slate-500">{{ item.hint }}</span>
+                </span>
+              </button>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </header>
+
+  <div class="flex min-h-0 flex-1">
+    <!-- Lateral esquerda -->
+    <aside
+      class="ui scroll-thin w-72 shrink-0 divide-y divide-slate-100 overflow-y-auto border-r border-slate-200 bg-white"
+    >
+      <section class="p-4">
+        <h2 class="section-title mb-3">
+          <svg [appIcon]="icons.PenTool" class="size-3.5"></svg> Ferramentas
+        </h2>
+        <app-toolbar />
+      </section>
+      <section class="p-4">
+        <app-layers-panel />
+      </section>
+      <section class="p-4">
+        <app-base-panel />
+      </section>
+    </aside>
+
+    <!-- Mapa -->
+    <main class="relative min-w-0 flex-1">
+      <div
+        #map
+        class="absolute inset-0"
+        [class.drawing]="store.tool() !== 'select' || store.extending()"
+      ></div>
+
+      @if (store.extending(); as from) {
+        <div
+          class="ui menu-pop absolute top-3 left-1/2 z-10 flex w-max max-w-[min(42rem,calc(100%-6rem))] -translate-x-1/2 items-center gap-3 rounded-xl bg-blue-600 py-2 pr-2 pl-3.5 text-sm text-white shadow-lg shadow-blue-950/25 ring-1 ring-white/10"
+        >
+          <span class="flex items-center gap-2">
+            <svg [appIcon]="icons.Spline" class="size-4 shrink-0 text-blue-100"></svg>
+            Prolongando {{ from === 'inicio' ? 'pelo início' : 'pelo fim' }}: clique para
+            acrescentar pontos e dê dois cliques (ou Enter) para terminar.
+          </span>
+          <span class="flex shrink-0 items-center gap-1">
+            <button
+              type="button"
+              class="rounded-lg bg-white px-2.5 py-1 text-xs font-semibold text-blue-700 shadow-xs transition hover:bg-blue-50"
+              (click)="store.finishDrawing()"
+            >
+              Concluir
+            </button>
+            <button
+              type="button"
+              class="rounded-lg px-2.5 py-1 text-xs font-medium text-white/90 transition hover:bg-white/15 hover:text-white"
+              (click)="store.cancelDrawing()"
+            >
+              Cancelar
+            </button>
+          </span>
+        </div>
+      } @else if (store.message(); as message) {
+        <div
+          role="status"
+          class="ui menu-pop absolute top-3 left-1/2 z-10 flex w-max max-w-[min(42rem,calc(100%-6rem))] -translate-x-1/2 items-center gap-2 rounded-xl bg-slate-900/90 py-2 pr-3.5 pl-3 text-sm text-white shadow-lg shadow-slate-950/20 ring-1 ring-white/10 backdrop-blur-sm"
+        >
+          <svg [appIcon]="icons.Info" class="size-4 shrink-0 text-blue-300"></svg>
+          {{ message }}
+        </div>
+      }
+
+      @if (store.baseDown()) {
+        <div
+          role="alert"
+          class="ui menu-pop absolute bottom-3 left-3 z-10 flex max-w-sm items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50/95 px-3 py-2.5 text-xs text-amber-900 shadow-lg shadow-amber-900/10 backdrop-blur-sm"
+        >
+          <svg [appIcon]="icons.TriangleAlert" class="mt-px size-4 shrink-0 text-amber-500"></svg>
+          <div>
+            <p class="font-semibold">O BHMap não está respondendo</p>
+            <p class="mt-0.5 leading-relaxed text-amber-900/75">
+              O fundo do mapa vem do servidor da Prefeitura e pode não aparecer agora. Seus desenhos
+              não são afetados. Tente recarregar a página mais tarde.
+            </p>
+          </div>
+        </div>
+      }
+
+      @if (store.activeLayer(); as layer) {
+        <div
+          class="ui absolute right-3 bottom-3 z-10 flex items-center gap-2 rounded-full border border-slate-200/80 bg-white/90 py-1 pr-3 pl-2.5 text-xs text-slate-500 shadow-sm backdrop-blur-sm"
+        >
+          <span class="size-2 rounded-full bg-blue-600 ring-2 ring-blue-600/20"></span>
+          <span
+            >Desenhando em
+            <strong class="font-semibold text-slate-800">{{ layer.name }}</strong></span
+          >
+          @if (store.savedAt(); as saved) {
+            <span class="h-3 w-px bg-slate-200" aria-hidden="true"></span>
+            <span class="flex items-center gap-1">
+              <svg [appIcon]="icons.Check" class="size-3.5 text-emerald-600"></svg>
+              salvo às {{ saved.toLocaleTimeString('pt-BR') }}
+            </span>
+          }
+        </div>
+      }
+    </main>
+
+    <!-- Lateral direita -->
+    <aside
+      class="ui scroll-thin w-72 shrink-0 overflow-y-auto border-l border-slate-200 bg-white p-4"
+    >
+      <app-properties-panel />
+    </aside>
+  </div>
+
+  @if (confirmClose()) {
+    <div
+      class="ui fixed inset-0 z-50 grid place-items-center bg-slate-900/40 p-4 backdrop-blur-[2px]"
+      (click)="closeChoice('cancelar')"
+    >
+      <div
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="fechar-titulo"
+        aria-describedby="fechar-texto"
+        class="menu-pop w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl shadow-slate-900/20"
+        (click)="$event.stopPropagation()"
+      >
+        <div class="flex items-start gap-4">
+          <span
+            class="grid size-11 shrink-0 place-items-center rounded-xl bg-amber-50 text-amber-500"
+          >
+            <svg [appIcon]="icons.TriangleAlert" class="size-5"></svg>
+          </span>
+          <div class="min-w-0">
+            <h2 id="fechar-titulo" class="panel-title">Sair sem salvar?</h2>
+            <p id="fechar-texto" class="mt-1.5 text-sm leading-relaxed text-slate-500">
+              <strong class="font-semibold text-slate-700">{{ store.name() }}</strong> tem
+              alterações que ainda não foram salvas no documento do bloco.
+            </p>
+          </div>
+        </div>
+        <div class="mt-6 flex flex-wrap justify-end gap-2">
+          <button type="button" class="btn" (click)="closeChoice('cancelar')">Cancelar</button>
+          <button type="button" class="btn btn-danger" (click)="closeChoice('descartar')">
+            Sair sem salvar
+          </button>
+          <button type="button" class="btn btn-primary" autofocus (click)="closeChoice('salvar')">
+            <svg [appIcon]="icons.Save" class="size-4"></svg> Salvar e sair
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

@@ -35,6 +35,10 @@
           <ng-icon name="heroTrash"></ng-icon>
           <span>Remover Mapa e Kml</span>
         </button>
+        <button class="acao-btn croquis" *ngIf="authService.isAdmin" (click)="onGerenciarCroquis()">
+          <ng-icon name="heroPencilSquare"></ng-icon>
+          <span>Croquis</span>
+        </button>
       </div>
     </ng-container>
 

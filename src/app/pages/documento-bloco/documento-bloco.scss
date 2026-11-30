@@ -150,10 +150,38 @@
 // Páginas de conteúdo se ajustam automaticamente
 .dados-page,
 .mapa-page,
+.croqui-page,
 .dados-operacionais-page,
 .desvios-page {
   min-height: auto;
   padding: 15mm;
+}
+
+.croqui-bloco-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  margin-bottom: 4mm;
+}
+
+.croqui-imagem {
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #f5f5f5;
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+}
+
+@media print {
+  .croqui-page {
+    page-break-before: always;
+    break-inside: avoid;
+  }
 }
 
 // CAPA

@@ -8,5 +8,6 @@
     "git.postCommitCommand": "sync",
     "terminal.integrated.env.windows": {
         "GIT_SSH_COMMAND": "ssh"
-    }
+    },
+    "totvsLanguageServer.welcomePage": false
 }

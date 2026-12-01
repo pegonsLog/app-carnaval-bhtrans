@@ -107,8 +107,10 @@ export class CroquisBlocoComponent implements OnInit {
     }
   }
 
+  /** Volta para a lista de blocos já filtrada pelo nome deste bloco. */
   voltar(): void {
-    this.router.navigate(['/admin']);
+    const nome = (this.bloco()?.nomeDoBloco || '').trim();
+    this.router.navigate(['/admin'], nome ? { state: { filtroNome: nome } } : {});
   }
 
   formatarData(valor: any): string {

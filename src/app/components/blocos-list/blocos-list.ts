@@ -178,6 +178,15 @@ export class BlocosListComponent implements OnInit {
   ) { }
 
   ngOnInit() {
+    // Volta de outra tela (ex.: croquis do bloco) com o nome do bloco no filtro
+    const filtroNomeRecebido = history.state?.['filtroNome'];
+    if (typeof filtroNomeRecebido === 'string' && filtroNomeRecebido.trim()) {
+      this.filtroNome = filtroNomeRecebido.trim();
+      // Usa o filtro só uma vez: recarregar a página mostra a lista completa
+      const { filtroNome, ...restante } = history.state;
+      history.replaceState(restante, '');
+    }
+
     // Verifica se há parâmetro para abrir modal de ações
     this.route.queryParams.subscribe(params => {
       if (params['abrirAcoes']) {
@@ -204,8 +213,12 @@ export class BlocosListComponent implements OnInit {
       this.ngZone.run(() => {
         let blocosFiltradosPorPerfil = this.filtrarPorPerfil(blocosIniciais);
         this.blocos = this.ordenarBlocos(blocosFiltradosPorPerfil);
-        this.blocosFiltrados = this.blocos;
-        this.blocosExibidos = this.blocos;
+        if (this.filtroNome) {
+          this.aplicarFiltros();
+        } else {
+          this.blocosFiltrados = this.blocos;
+          this.blocosExibidos = this.blocos;
+        }
         this.isLoading = false;
       });
 

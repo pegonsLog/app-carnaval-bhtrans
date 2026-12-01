@@ -57,6 +57,11 @@
                 "glob": "**/*",
                 "input": "src/app/assets",
                 "output": "assets"
+              },
+              {
+                "glob": "relacaoColunaAtributo.csv",
+                "input": ".",
+                "output": "assets"
               }
             ],
             "styles": [

@@ -4,6 +4,7 @@ import * as XLSX from 'xlsx';
 import { BlocosService } from '../../services/blocos';
 import { AuthService } from '../../services/auth.service';
 import { Blocos } from '../../interfaces/blocos.interface';
+import { ColunasPlanilhaService, RelacaoColuna } from '../../services/colunas-planilha.service';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { heroFolder, heroCloudArrowUp, heroClock, heroTrash, heroChartBar, heroEllipsisHorizontal, heroXMark, heroExclamationTriangle, heroInformationCircle } from '@ng-icons/heroicons/outline';
 
@@ -66,12 +67,26 @@ export class ExcelUploadComponent {
   colunasFaltando: string[] = [];
   colunasExtras: string[] = [];
   showInfoColunasModal = false;
+  /** Quantas colunas da última planilha tiveram o nome trocado pelo atributo. */
+  colunasRenomeadas = 0;
+  /** Relação "nome na planilha -> atributo" (arquivo relacaoColunaAtributo.csv). */
+  relacaoColunas: RelacaoColuna[] = [];
 
   constructor(
     private blocosService: BlocosService,
     private ngZone: NgZone,
-    public authService: AuthService
-  ) { }
+    public authService: AuthService,
+    private colunasPlanilha: ColunasPlanilhaService
+  ) {
+    this.colunasPlanilha.carregarRelacao()
+      .then((relacao) => this.relacaoColunas = relacao)
+      .catch((e) => console.error("Erro ao carregar a relação de colunas:", e));
+  }
+
+  /** Nome da coluna na planilha da Belotur (ou o próprio atributo, se não estiver na relação). */
+  nomeNaPlanilha(atributo: string): string {
+    return this.relacaoColunas.find((r) => r.atributo === atributo)?.coluna || atributo;
+  }
 
   private validarColunas(colunasExcel: string[]): { valido: boolean; faltando: string[]; extras: string[] } {
     const colunasExcelSet = new Set(colunasExcel);
@@ -89,31 +104,46 @@ export class ExcelUploadComponent {
       this.excelData = [];
       this.headers = [];
       const reader = new FileReader();
-      reader.onload = (e: any) => {
+      reader.onload = async (e: any) => {
         const data = e.target.result;
         const workbook = XLSX.read(data, { type: 'binary' });
         const firstSheetName = workbook.SheetNames[0];
         const worksheet = workbook.Sheets[firstSheetName];
-        
-        // Pega os headers diretamente da primeira linha (inclui colunas vazias)
-        const headersArray = XLSX.utils.sheet_to_json<string[]>(worksheet, { header: 1 })[0] || [];
-        const colunasExcel = headersArray.map((col: any) => String(col || '').trim()).filter(col => col !== '');
-        
-        const jsonData = XLSX.utils.sheet_to_json(worksheet, { raw: false, defval: '' });
-        if (jsonData.length === 0) {
-          this.saveMessage = 'A planilha está vazia.';
-          this.saveMessageType = 'error';
+
+        // Troca os nomes das colunas da planilha pelos atributos do bloco
+        // (arquivo relacaoColunaAtributo.csv). A leitura do arquivo é assíncrona:
+        // o resto roda dentro da zona do Angular para a tela atualizar.
+        let cabecalho;
+        try {
+          cabecalho = await this.colunasPlanilha.renomearCabecalho(worksheet);
+        } catch (erro: any) {
+          console.error('Erro ao renomear as colunas da planilha:', erro);
+          this.ngZone.run(() => {
+            this.saveMessage = erro?.message || 'Não foi possível ler a relação de colunas.';
+            this.saveMessageType = 'error';
+            this.fileName = '';
+          });
           return;
         }
-        
-        const validacao = this.validarColunas(colunasExcel);
-        if (!validacao.valido) {
-          this.colunasFaltando = validacao.faltando;
-          this.colunasExtras = validacao.extras;
-          this.showValidacaoModal = true;
-          return;
-        }
-        this.processarDadosExcel(jsonData);
+
+        this.ngZone.run(() => {
+          this.colunasRenomeadas = cabecalho.renomeadas.length;
+          const jsonData = XLSX.utils.sheet_to_json(worksheet, { raw: false, defval: '' });
+          if (jsonData.length === 0) {
+            this.saveMessage = 'A planilha está vazia.';
+            this.saveMessageType = 'error';
+            return;
+          }
+
+          const validacao = this.validarColunas(cabecalho.colunas);
+          if (!validacao.valido) {
+            this.colunasFaltando = validacao.faltando;
+            this.colunasExtras = validacao.extras;
+            this.showValidacaoModal = true;
+            return;
+          }
+          this.processarDadosExcel(jsonData);
+        });
       };
       reader.readAsBinaryString(file);
     }
@@ -152,7 +182,7 @@ export class ExcelUploadComponent {
   }
 
   copiarColunasEsperadas() {
-    const texto = this.colunasEsperadas.join('\n');
+    const texto = this.colunasEsperadas.map((col) => this.nomeNaPlanilha(col)).join('\n');
     navigator.clipboard.writeText(texto).then(() => {
       this.saveMessage = 'Lista de colunas copiada!';
       this.saveMessageType = 'success';

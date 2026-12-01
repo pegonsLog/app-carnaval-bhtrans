@@ -1,0 +1,40 @@
+Periodo;periodo
+Possui 2 Desfiles?;possuiDesfiles
+Status do Desfile;statusDoDesfile
+Justificativa Status;justificativaStatus
+Nº de Inscrição;numeroInscricao
+Nome Do Bloco;nomeDoBloco
+Categoria Do Bloco;categoriaDoBloco
+Autoriza Divulgação;autorizaDivulgacao
+Data de Cadastro ou Modificação;dataCadastroModificacao
+Primeiro Cadastro?;primeiroCadastro
+Público Anterior;publicoAnterior
+Público Declarado;publicoDeclarado
+Público Planejado;publicoPlanejado
+Observacoes Ano Anterior;observacoesAnoAnterior
+Perfil;perfil
+Estilo De Musica;estiloDeMusica
+Descricao Do Bloco;descricaoDoBloco
+Data Do Desfile;dataDoDesfile
+Horario De Concentracao;horarioDeconcentracao
+Inicio Do Desfile;inicioDoDesfile
+Horario Encerramento;horarioEncerramento
+Duracao Do Desfile;duracaoDoDesfile
+Horario Dispersao;horarioDispersao
+Equipamentos Utilizados;equipamentosUtilizados
+Largura Metros;larguraMetros
+Comprimento Metros;comprimentoMetros
+Altura Metros;alturaMetros
+Potencia Watts;potenciaWatts
+Dimensao De Veiculos;dimensaoDeVeiculos
+Percurso;percurso
+Regional;regional
+Endereco De Concentracao;enderecoDeConcentracao
+Bairro De Concentracao;bairroDeConcentracao
+Endereco De Dispersao;enderecoDeDispersao
+Bairro De Dispersao;bairroDeDispersao
+Extensao Do Desfile Metros;extensaoDoDesfileMetros
+Numero De Quadras;numeroDeQuadras
+Area Do Trajeto M2;areaDoTrajetoM2
+Capacidade Publico No Trajeto;capacidadePublicoDoTrajeto
+Informacoes Adicionais;informacoesAdicionais

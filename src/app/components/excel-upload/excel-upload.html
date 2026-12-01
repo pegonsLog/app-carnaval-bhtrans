@@ -90,15 +90,19 @@
       </div>
       
       <p class="modal-description">
-        A planilha Excel deve conter as colunas com os nomes exatamente como listados abaixo. 
-        Copie a lista para facilitar a configuração da sua planilha.
+        A planilha deve ter as colunas abaixo, com os nomes da planilha da Belotur.
+        Ao importar, cada nome é trocado pelo atributo do bloco (em cinza), conforme o
+        arquivo relacaoColunaAtributo.csv. Maiúsculas, acentos e "?" no fim não importam.
       </p>
 
       <div class="info-colunas-content">
         <div class="colunas-grid">
           <span class="coluna-item" *ngFor="let col of colunasEsperadas; let i = index">
             <span class="coluna-numero">{{ i + 1 }}</span>
-            <span class="coluna-nome">{{ col }}</span>
+            <span class="coluna-nome">
+              {{ nomeNaPlanilha(col) }}
+              <small class="coluna-atributo" *ngIf="nomeNaPlanilha(col) !== col">{{ col }}</small>
+            </span>
           </span>
         </div>
       </div>
@@ -121,15 +125,15 @@
       </div>
       
       <p class="modal-description">
-        A planilha possui colunas com nomes diferentes do esperado. 
-        Os nomes das colunas devem ser exatamente iguais aos nomes dos atributos.
+        Algumas colunas esperadas não foram encontradas na planilha, mesmo depois de trocar
+        os nomes pelo arquivo relacaoColunaAtributo.csv.
       </p>
 
       <div class="validacao-content">
         <div class="diferencas-section" *ngIf="colunasFaltando.length > 0">
           <h4>Colunas que faltam na planilha:</h4>
           <div class="colunas-list">
-            <span class="coluna-tag faltando" *ngFor="let col of colunasFaltando">{{ col }}</span>
+            <span class="coluna-tag faltando" *ngFor="let col of colunasFaltando">{{ nomeNaPlanilha(col) }}</span>
           </div>
         </div>
 
@@ -152,6 +156,9 @@
 
   <div class="data-section" *ngIf="excelData.length > 0">
     <h3>Dados Carregados ({{ excelData.length }} registros)</h3>
+    <p class="colunas-renomeadas" *ngIf="colunasRenomeadas > 0">
+      {{ colunasRenomeadas }} colunas da planilha foram renomeadas para os atributos do bloco.
+    </p>
 
     <div class="table-container">
       <table>

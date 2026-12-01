@@ -894,6 +894,14 @@
     font-family: 'Consolas', 'Monaco', monospace;
     font-size: 0.85rem;
     color: var(--gray-800);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    .coluna-atributo {
+      font-size: 0.72rem;
+      color: var(--gray-400);
+    }
   }
 }
 
@@ -922,4 +930,10 @@
   .info-colunas-content {
     max-height: 45vh;
   }
+}
+
+.colunas-renomeadas {
+  margin: -0.25rem 0 0.75rem;
+  font-size: 0.85rem;
+  color: var(--success-strong);
 }

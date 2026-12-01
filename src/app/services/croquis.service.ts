@@ -29,6 +29,9 @@ export interface CroquiParaSalvar {
   id?: string;
   blocoId: string;
   nome: string;
+  /** Identificação estável do bloco (ver interface Croqui). Se ausente, é lida do bloco. */
+  numeroInscricao?: string;
+  dataDesfile?: string;
   /** Conteúdo do croqui no formato do Croquis BH (serializado em JSON). */
   dados: unknown;
   imagem: Blob;
@@ -113,9 +116,19 @@ export class CroquisService {
     await uploadBytes(imagemRef, dados.imagem, { contentType: 'image/jpeg' });
     const imagemUrl = await getDownloadURL(imagemRef);
 
+    // Guarda a inscrição e a data do bloco para religar o croqui se o bloco for recriado
+    let { numeroInscricao, dataDesfile } = dados;
+    if (numeroInscricao === undefined) {
+      const bloco = await this.obterBloco(dados.blocoId);
+      numeroInscricao = String(bloco?.numeroInscricao ?? '').trim();
+      dataDesfile = this.dataIso(bloco?.dataDoDesfile);
+    }
+
     const usuario = this.authService.usuarioLogado?.matricula || '';
     const campos = {
       blocoId: dados.blocoId,
+      numeroInscricao: numeroInscricao || '',
+      dataDesfile: dataDesfile || '',
       nome: dados.nome,
       dadosPath,
       imagemPath,
@@ -144,12 +157,81 @@ export class CroquisService {
     ]);
     return this.salvar({
       blocoId: croqui.blocoId,
+      numeroInscricao: croqui.numeroInscricao,
+      dataDesfile: croqui.dataDesfile,
       nome,
       dados: dados && typeof dados === 'object' ? { ...(dados as object), name: nome } : dados,
       imagem: new Blob([imagem], { type: 'image/jpeg' }),
       larguraImagem: croqui.larguraImagem,
       alturaImagem: croqui.alturaImagem,
     });
+  }
+
+  /**
+   * Mantém os croquis ligados aos blocos depois de uma importação da planilha.
+   *
+   * - Croqui cujo bloco ainda existe: grava a inscrição e a data do bloco no
+   *   croqui, se faltarem (croquis criados antes desta versão).
+   * - Croqui cujo bloco foi apagado (por exemplo, "Excluir Todos os Blocos" e
+   *   nova importação): procura o bloco novo com a mesma inscrição e, se houver
+   *   mais de um, com a mesma data do desfile, e troca o `blocoId`.
+   *
+   * Os croquis nunca são apagados aqui; os que não encontram bloco ficam
+   * guardados e são religados numa próxima importação.
+   */
+  async revincularCroquis(blocos: any[]): Promise<{ revinculados: number; semBloco: number }> {
+    const snapshot = await getDocs(collection(this.firestore, this.colecao));
+    if (snapshot.empty) return { revinculados: 0, semBloco: 0 };
+
+    const porId = new Map<string, any>(blocos.map((b) => [b.id, b]));
+    const porInscricao = new Map<string, any[]>();
+    for (const b of blocos) {
+      const inscricao = String(b.numeroInscricao ?? '').trim();
+      if (!inscricao) continue;
+      porInscricao.set(inscricao, [...(porInscricao.get(inscricao) ?? []), b]);
+    }
+
+    let revinculados = 0;
+    let semBloco = 0;
+    for (const d of snapshot.docs) {
+      const croqui = d.data() as Croqui;
+      const atual = porId.get(croqui.blocoId);
+
+      if (atual) {
+        const inscricao = String(atual.numeroInscricao ?? '').trim();
+        const data = this.dataIso(atual.dataDoDesfile);
+        if (croqui.numeroInscricao !== inscricao || croqui.dataDesfile !== data) {
+          await updateDoc(d.ref, { numeroInscricao: inscricao, dataDesfile: data });
+        }
+        continue;
+      }
+
+      const candidatos = porInscricao.get(String(croqui.numeroInscricao ?? '').trim()) ?? [];
+      const novo =
+        candidatos.length === 1
+          ? candidatos[0]
+          : candidatos.find((b) => this.dataIso(b.dataDoDesfile) === croqui.dataDesfile);
+      if (novo) {
+        await updateDoc(d.ref, {
+          blocoId: novo.id,
+          dataDesfile: this.dataIso(novo.dataDoDesfile),
+        });
+        revinculados++;
+      } else {
+        semBloco++;
+      }
+    }
+    return { revinculados, semBloco };
+  }
+
+  /** Data no formato AAAA-MM-DD (aceita Timestamp do Firestore, Date ou texto). */
+  private dataIso(valor: any): string {
+    if (!valor) return '';
+    const data = typeof valor.toDate === 'function' ? valor.toDate() : new Date(valor);
+    if (isNaN(data.getTime())) return '';
+    const mes = String(data.getMonth() + 1).padStart(2, '0');
+    const dia = String(data.getDate()).padStart(2, '0');
+    return `${data.getFullYear()}-${mes}-${dia}`;
   }
 
   /** Remove os arquivos e o documento do croqui. */

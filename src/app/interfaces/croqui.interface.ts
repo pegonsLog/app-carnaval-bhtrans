@@ -3,6 +3,13 @@ export interface Croqui {
     id?: string;
     /** ID do documento do bloco na coleção `blocos`. */
     blocoId: string;
+    /**
+     * Identificação do bloco que não muda entre importações da planilha. Se o
+     * documento do bloco for apagado e recriado, o croqui é religado por elas.
+     */
+    numeroInscricao?: string;
+    /** Data do desfile no formato AAAA-MM-DD (separa blocos com a mesma inscrição). */
+    dataDesfile?: string;
     nome: string;
     /** Caminho no Storage do arquivo do croqui (.croqui.json, formato do Croquis BH). */
     dadosPath: string;

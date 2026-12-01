@@ -5,6 +5,7 @@ import { BlocosService } from '../../services/blocos';
 import { AuthService } from '../../services/auth.service';
 import { Blocos } from '../../interfaces/blocos.interface';
 import { ColunasPlanilhaService, RelacaoColuna } from '../../services/colunas-planilha.service';
+import { CroquisService } from '../../services/croquis.service';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { heroFolder, heroCloudArrowUp, heroClock, heroTrash, heroChartBar, heroEllipsisHorizontal, heroXMark, heroExclamationTriangle, heroInformationCircle } from '@ng-icons/heroicons/outline';
 
@@ -76,7 +77,8 @@ export class ExcelUploadComponent {
     private blocosService: BlocosService,
     private ngZone: NgZone,
     public authService: AuthService,
-    private colunasPlanilha: ColunasPlanilhaService
+    private colunasPlanilha: ColunasPlanilhaService,
+    private croquisService: CroquisService
   ) {
     this.colunasPlanilha.carregarRelacao()
       .then((relacao) => this.relacaoColunas = relacao)
@@ -290,9 +292,19 @@ export class ExcelUploadComponent {
           this.progressoAtualizados = atualizados;
         });
       });
+      // Religa os croquis aos blocos (pela inscrição e data do desfile), caso algum
+      // bloco tenha sido recriado. Os croquis nunca são apagados pela importação.
+      let croquis = { revinculados: 0, semBloco: 0 };
+      try {
+        croquis = await this.croquisService.revincularCroquis(await this.blocosService.getBlocos());
+      } catch (erro) {
+        console.error('Erro ao religar os croquis:', erro);
+      }
       this.ngZone.run(() => {
         let msg = `Sucesso! ${resultado.total} processado(s): ${resultado.novos} novo(s), ${resultado.atualizados} atualizado(s).`;
         if (resultado.mapasVinculados > 0) msg += ` ${resultado.mapasVinculados} mapa(s) vinculado(s).`;
+        if (croquis.revinculados > 0) msg += ` ${croquis.revinculados} croqui(s) religado(s) aos blocos.`;
+        if (croquis.semBloco > 0) msg += ` ${croquis.semBloco} croqui(s) guardado(s) sem bloco correspondente.`;
         this.saveMessage = msg;
         this.saveMessageType = 'success';
         this.isSaving = false;

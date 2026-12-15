@@ -84,7 +84,8 @@ export class DocumentoBlocoComponent implements OnInit {
         this.carregarCapa(),
         this.bloco.percursoUrl ? this.carregarMymaps() : Promise.resolve(),
         this.croquisService.listarPorBloco(blocoId)
-          .then((croquis) => (this.croquis = croquis))
+          // Só os croquis marcados para entrar no documento
+          .then((croquis) => (this.croquis = croquis.filter((c) => c.noDocumento !== false)))
           .catch((error) => console.error('Erro ao carregar croquis:', error)),
       ]);
 

@@ -32,6 +32,8 @@ export interface CroquiParaSalvar {
   /** Identificação estável do bloco (ver interface Croqui). Se ausente, é lida do bloco. */
   numeroInscricao?: string;
   dataDesfile?: string;
+  /** Só para croqui novo: entra no documento do bloco (padrão: sim). */
+  noDocumento?: boolean;
   /** Conteúdo do croqui no formato do Croquis BH (serializado em JSON). */
   dados: unknown;
   imagem: Blob;
@@ -139,7 +141,12 @@ export class CroquisService {
       atualizadoPor: usuario,
     };
     if (novo) {
-      await setDoc(docRef, { ...campos, criadoEm: serverTimestamp(), criadoPor: usuario });
+      await setDoc(docRef, {
+        ...campos,
+        noDocumento: dados.noDocumento ?? true,
+        criadoEm: serverTimestamp(),
+        criadoPor: usuario,
+      });
     } else {
       await updateDoc(docRef, campos);
     }
@@ -159,6 +166,7 @@ export class CroquisService {
       blocoId: croqui.blocoId,
       numeroInscricao: croqui.numeroInscricao,
       dataDesfile: croqui.dataDesfile,
+      noDocumento: croqui.noDocumento !== false,
       nome,
       dados: dados && typeof dados === 'object' ? { ...(dados as object), name: nome } : dados,
       imagem: new Blob([imagem], { type: 'image/jpeg' }),
@@ -234,6 +242,11 @@ export class CroquisService {
     return `${data.getFullYear()}-${mes}-${dia}`;
   }
 
+  /** Marca se o croqui entra ou não no documento do bloco. */
+  async definirNoDocumento(id: string, noDocumento: boolean): Promise<void> {
+    await updateDoc(doc(this.firestore, this.colecao, id), { noDocumento });
+  }
+
   /** Remove os arquivos e o documento do croqui. */
   async excluir(croqui: Croqui): Promise<void> {
     for (const path of [croqui.dadosPath, croqui.imagemPath]) {
@@ -246,11 +259,14 @@ export class CroquisService {
     await deleteDoc(doc(this.firestore, this.colecao, croqui.id!));
   }
 
-  /** Imagens dos croquis do bloco para PDF e DOCX (ignora as que não carregarem). */
+  /**
+   * Imagens dos croquis do bloco que entram no documento, para PDF e DOCX
+   * (ignora as que não carregarem).
+   */
   async carregarImagens(blocoId: string): Promise<ImagemCroqui[]> {
     let croquis: Croqui[] = [];
     try {
-      croquis = await this.listarPorBloco(blocoId);
+      croquis = (await this.listarPorBloco(blocoId)).filter((c) => c.noDocumento !== false);
     } catch (e) {
       console.error('Erro ao listar croquis:', e);
       return [];

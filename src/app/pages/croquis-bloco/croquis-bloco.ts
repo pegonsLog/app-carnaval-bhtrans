@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { heroArrowLeft, heroPlus, heroPencilSquare, heroTrash, heroMap, heroDocumentDuplicate } from '@ng-icons/heroicons/outline';
@@ -26,6 +26,9 @@ export class CroquisBlocoComponent implements OnInit {
   readonly croquis = signal<Croqui[]>([]);
   readonly paraExcluir = signal<Croqui | null>(null);
   readonly excluindo = signal(false);
+  /** ID do croqui cuja marcação "entra no documento" está sendo gravada. */
+  readonly alterandoDocumento = signal<string | null>(null);
+  readonly totalNoDocumento = computed(() => this.croquis().filter((c) => c.noDocumento !== false).length);
   /** ID do croqui que está sendo duplicado. */
   readonly duplicando = signal<string | null>(null);
 
@@ -65,6 +68,23 @@ export class CroquisBlocoComponent implements OnInit {
 
   editar(croqui: Croqui): void {
     this.router.navigate(['/croquis', this.blocoId, croqui.id]);
+  }
+
+  /** Marca se o croqui entra no documento do bloco (página, PDF e DOCX). */
+  async alternarNoDocumento(croqui: Croqui, caixa: HTMLInputElement): Promise<void> {
+    const noDocumento = caixa.checked;
+    this.alterandoDocumento.set(croqui.id!);
+    try {
+      await this.croquisService.definirNoDocumento(croqui.id!, noDocumento);
+      this.croquis.update((lista) => lista.map((c) => (c.id === croqui.id ? { ...c, noDocumento } : c)));
+    } catch (e) {
+      console.error('Erro ao alterar o croqui:', e);
+      alert('Não foi possível alterar o croqui.');
+      // Volta a caixa ao estado salvo
+      caixa.checked = !noDocumento;
+    } finally {
+      this.alterandoDocumento.set(null);
+    }
   }
 
   /** Cria uma cópia do croqui (fica no fim da lista, com "(cópia)" no nome). */

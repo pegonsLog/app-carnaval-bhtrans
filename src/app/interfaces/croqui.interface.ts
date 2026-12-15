@@ -11,6 +11,8 @@ export interface Croqui {
     /** Data do desfile no formato AAAA-MM-DD (separa blocos com a mesma inscrição). */
     dataDesfile?: string;
     nome: string;
+    /** Entra no documento do bloco (página, PDF e DOCX). Ausente = entra. */
+    noDocumento?: boolean;
     /** Caminho no Storage do arquivo do croqui (.croqui.json, formato do Croquis BH). */
     dadosPath: string;
     /** Caminho no Storage e URL pública da imagem (JPEG) usada no documento do bloco. */

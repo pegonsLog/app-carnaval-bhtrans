@@ -5,6 +5,7 @@ import {
   OnDestroy,
   ViewEncapsulation,
   afterNextRender,
+  computed,
   inject,
   input,
   output,
@@ -30,6 +31,20 @@ const SHORTCUTS: Record<string, Tool> = {
   r: 'rectangle',
   c: 'circle',
 };
+
+/** Um croqui que a importação do KMZ pode criar. */
+interface ItemImportacao {
+  nome: string;
+  detalhe: string;
+  marcado: boolean;
+  dados: SavedCroqui;
+}
+
+/** Número de objetos numa coleção GeoJSON gravada pelo editor. */
+function contarObjetos(features: object): number {
+  const lista = (features as { features?: unknown[] })?.features;
+  return Array.isArray(lista) ? lista.length : 0;
+}
 
 /** O que o editor entrega para ser gravado no Firebase. */
 export interface CroquiSalvo {
@@ -61,7 +76,16 @@ export class CroquiEditorComponent implements OnDestroy {
   readonly nomeInicial = input('Novo croqui');
   /** Grava o croqui no Firebase. Rejeita a promessa em caso de erro. */
   readonly save = input.required<(croqui: CroquiSalvo) => Promise<void>>();
+  /**
+   * Cria um croqui novo no bloco (sem mexer no croqui aberto). Com ela, importar
+   * um KML/KMZ oferece criar um croqui por camada e um completo.
+   */
+  readonly saveNovo = input<((croqui: CroquiSalvo) => Promise<void>) | null>(null);
+  /** Quantos croquis o bloco ainda pode receber (limite por bloco). */
+  readonly vagas = input(0);
   readonly voltar = output<void>();
+  /** Croquis criados a partir de um KMZ (o editor pode voltar para a lista). */
+  readonly importados = output<number>();
 
   protected readonly link = signal('');
   protected readonly exportOpen = signal(false);
@@ -171,6 +195,11 @@ export class CroquiEditorComponent implements OnDestroy {
     this.store.destroy();
   }
 
+  /** Usado pelo guarda de rota: está criando croquis a partir de um KMZ? */
+  criandoCroquis(): boolean {
+    return this.criando() !== null;
+  }
+
   /** Usado pelo guarda de rota: há alterações não salvas? */
   hasUnsavedChanges(): boolean {
     return this.store.hasUnsavedChanges();
@@ -248,10 +277,168 @@ export class CroquiEditorComponent implements OnDestroy {
   protected async open(input: HTMLInputElement): Promise<void> {
     const file = input.files?.[0];
     input.value = '';
-    if (file) await this.store.openFile(file);
+    if (!file) return;
+    // KML/KMZ com o editor ligado a um bloco: oferece criar um croqui por camada
+    if (this.saveNovo() && (await this.store.isKml(file))) {
+      await this.prepararImportacao(file);
+      return;
+    }
+    await this.store.openFile(file);
+  }
+
+  // ---------- importar KMZ como vários croquis ----------
+
+  /** Janela de importação: arquivo lido e lista de croquis que podem ser criados. */
+  protected readonly importacao = signal<{
+    arquivo: File;
+    itens: ItemImportacao[];
+  } | null>(null);
+  /** Progresso da criação dos croquis (null = parado). */
+  protected readonly criando = signal<{ atual: number; total: number; nome: string } | null>(null);
+
+  protected readonly selecionados = computed(
+    () => this.importacao()?.itens.filter((i) => i.marcado).length ?? 0,
+  );
+
+  private async prepararImportacao(arquivo: File): Promise<void> {
+    let resultado;
+    try {
+      resultado = await this.store.readKml(arquivo);
+    } catch (e) {
+      this.store.flash(e instanceof Error ? e.message : 'Não foi possível abrir o arquivo.');
+      return;
+    }
+    const base = resultado.croqui;
+    // Camadas com objetos, na ordem do arquivo (no croqui a de cima é a última)
+    const camadas = [...base.layers].reverse().filter((l) => contarObjetos(l.features) > 0);
+    if (camadas.length === 0) {
+      this.store.flash('Nenhum ponto, linha ou polígono encontrado no arquivo.');
+      return;
+    }
+    const total = camadas.reduce((n, l) => n + contarObjetos(l.features), 0);
+    const itens: ItemImportacao[] = [
+      {
+        nome: 'Completo',
+        detalhe: `Todas as ${camadas.length} camadas · ${total} objeto(s)`,
+        marcado: true,
+        // Completo = todas as camadas visíveis, mesmo as que estavam ocultas no arquivo
+        dados: {
+          ...base,
+          name: 'Completo',
+          view: undefined,
+          layers: base.layers.map((l) => ({ ...l, visible: true })),
+        } as SavedCroqui,
+      },
+    ];
+    // Com uma camada só, o croqui da camada seria igual ao completo
+    if (camadas.length > 1) {
+      for (const camada of camadas) {
+        const nome = camada.name.trim().slice(0, 80) || 'Camada';
+        itens.push({
+          nome,
+          detalhe: `${contarObjetos(camada.features)} objeto(s)`,
+          marcado: true,
+          dados: {
+            app: 'croquis-bh',
+            version: 1,
+            name: nome,
+            activeLayerId: camada.id,
+            layers: [{ ...camada, visible: true }],
+          } as SavedCroqui,
+        });
+      }
+    }
+    // Marca só o que cabe no limite de croquis do bloco
+    let vagas = this.vagas();
+    for (const item of itens) {
+      item.marcado = vagas > 0;
+      if (item.marcado) vagas--;
+    }
+    this.importacao.set({ arquivo, itens });
+  }
+
+  protected alternarItem(indice: number): void {
+    this.importacao.update((imp) =>
+      imp && {
+        ...imp,
+        itens: imp.itens.map((item, i) => (i === indice ? { ...item, marcado: !item.marcado } : item)),
+      },
+    );
+  }
+
+  protected fecharImportacao(): void {
+    this.importacao.set(null);
+  }
+
+  /** Comportamento antigo: abre o arquivo neste croqui, substituindo o conteúdo. */
+  protected async abrirNesteCroqui(): Promise<void> {
+    const imp = this.importacao();
+    this.importacao.set(null);
+    if (imp) await this.store.openFile(imp.arquivo);
+  }
+
+  /**
+   * Cria os croquis marcados: carrega cada um no mapa, enquadra os objetos,
+   * gera a imagem e salva. No fim volta ao croqui que estava aberto.
+   */
+  protected async criarCroquis(): Promise<void> {
+    const imp = this.importacao();
+    const salvarNovo = this.saveNovo();
+    if (!imp || !salvarNovo || this.criando()) return;
+    const itens = imp.itens.filter((i) => i.marcado);
+    if (!itens.length || itens.length > this.vagas()) return;
+    this.importacao.set(null);
+
+    const atual = this.store.serialize();
+    const alterado = this.store.hasUnsavedChanges();
+    let criados = 0;
+    let erro = '';
+    try {
+      for (const item of itens) {
+        this.criando.set({ atual: criados + 1, total: itens.length, nome: item.nome });
+        let imagem = await this.store.renderImage(item.dados);
+        // Sem o fundo do BHMap a imagem sairia só com os desenhos: tenta mais uma
+        // vez (pode ter sido uma falha passageira) e, se continuar, para e avisa
+        if (this.store.baseFalhou()) {
+          await new Promise((r) => setTimeout(r, 3000));
+          imagem = await this.store.renderImage(item.dados);
+          if (this.store.baseFalhou()) {
+            throw new Error(
+              'o BHMap não respondeu e o fundo do mapa não carregou. Tente de novo mais tarde.',
+            );
+          }
+        }
+        // Guarda o enquadramento usado na imagem: o croqui abre do mesmo jeito
+        await salvarNovo({ nome: item.nome, dados: this.store.serialize(), imagem });
+        criados++;
+      }
+    } catch (e) {
+      console.error('Erro ao criar croquis do KMZ:', e);
+      erro = e instanceof Error && e.message ? e.message : 'erro desconhecido';
+    } finally {
+      this.store.restore(atual, alterado);
+      this.criando.set(null);
+    }
+
+    if (erro) {
+      this.store.flash(`${criados} de ${itens.length} croqui(s) criado(s). Parou por um erro: ${erro}`);
+    } else if (!this.store.hasUnsavedChanges()) {
+      this.importados.emit(criados);
+    } else {
+      this.store.flash(`${criados} croqui(s) criado(s). Eles estão na lista de croquis do bloco.`);
+    }
   }
 
   protected onKey(event: KeyboardEvent): void {
+    // Criando croquis do KMZ: nada de atalhos até terminar
+    if (this.criando()) {
+      event.preventDefault();
+      return;
+    }
+    if (this.importacao()) {
+      if (event.key === 'Escape') this.fecharImportacao();
+      return;
+    }
     // Com a janela de nome aberta, os atalhos do editor ficam desligados
     if (this.nomeModal()) {
       if (event.key === 'Escape') this.fecharNome(null);

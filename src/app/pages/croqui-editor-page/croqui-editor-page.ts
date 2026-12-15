@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal, viewChild } from '@angular/core';
+import { Component, OnInit, computed, inject, signal, viewChild } from '@angular/core';
 import { Location } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CroquiEditorComponent, type CroquiSalvo } from '../../croquis/editor/croqui-editor';
@@ -25,6 +25,10 @@ export class CroquiEditorPageComponent implements OnInit {
   readonly erro = signal('');
   readonly inicial = signal<SavedCroqui | null>(null);
   readonly nomeInicial = signal('Croqui 1');
+  /** Croquis que o bloco já tem gravados (inclui o aberto, depois de salvo). */
+  private readonly existentes = signal(0);
+  /** Quantos croquis ainda cabem no bloco. */
+  readonly vagas = computed(() => Math.max(0, MAX_CROQUIS_POR_BLOCO - this.existentes()));
 
   private blocoId = '';
   /** ID do croqui; fica definido depois do primeiro salvamento de um croqui novo. */
@@ -43,9 +47,23 @@ export class CroquiEditorPageComponent implements OnInit {
     });
     if (!this.croquiId) {
       this.croquiId = id;
+      this.existentes.update((n) => n + 1);
       // Troca "novo" pelo ID na barra de endereço sem recarregar o editor
       this.location.replaceState(`/croquis/${this.blocoId}/${id}`);
     }
+  };
+
+  /** Cria um croqui novo no bloco, sem mexer no croqui aberto (importação de KMZ). */
+  readonly salvarNovo = async (croqui: CroquiSalvo): Promise<void> => {
+    await this.croquisService.salvar({
+      blocoId: this.blocoId,
+      nome: croqui.nome,
+      dados: croqui.dados,
+      imagem: croqui.imagem.blob,
+      larguraImagem: croqui.imagem.width,
+      alturaImagem: croqui.imagem.height,
+    });
+    this.existentes.update((n) => n + 1);
   };
 
   async ngOnInit(): Promise<void> {
@@ -58,8 +76,9 @@ export class CroquiEditorPageComponent implements OnInit {
         return;
       }
 
+      const existentes = await this.croquisService.listarPorBloco(this.blocoId);
+      this.existentes.set(existentes.length);
       if (croquiParam === 'novo') {
-        const existentes = await this.croquisService.listarPorBloco(this.blocoId);
         if (existentes.length >= MAX_CROQUIS_POR_BLOCO) {
           this.erro.set(`Este bloco já tem ${MAX_CROQUIS_POR_BLOCO} croquis, o limite por bloco.`);
           return;
@@ -86,8 +105,16 @@ export class CroquiEditorPageComponent implements OnInit {
   /** Usado pelo guarda de rota ao sair por outro caminho (botão voltar do navegador). */
   podeSair(): boolean {
     const editor = this.editor();
+    if (editor?.criandoCroquis()) {
+      return confirm('Os croquis do arquivo ainda estão sendo criados. Se sair agora, só os que já ficaram prontos serão salvos. Sair mesmo assim?');
+    }
     if (!editor || !editor.hasUnsavedChanges()) return true;
     return confirm('O croqui tem alterações não salvas. Sair mesmo assim?');
+  }
+
+  /** Depois de criar croquis a partir de um KMZ, mostra a lista do bloco. */
+  aposImportar(): void {
+    this.voltarParaLista();
   }
 
   voltarParaLista(): void {

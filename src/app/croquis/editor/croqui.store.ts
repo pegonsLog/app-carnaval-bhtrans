@@ -1067,6 +1067,41 @@ export class CroquiStore {
     return { blob, width: canvas.width, height: canvas.height };
   }
 
+  /** O arquivo é KML ou KMZ (pela extensão ou pelo conteúdo)? */
+  isKml(file: File): Promise<boolean> {
+    return isKmlFile(file);
+  }
+
+  /** Lê um KML/KMZ sem mexer no croqui aberto (para criar vários croquis a partir dele). */
+  async readKml(file: File): Promise<import('./export/kml-import').KmlImportResult> {
+    const { readKmlFile } = await import('./export/kml-import');
+    return readKmlFile(file);
+  }
+
+  /**
+   * Mostra no mapa um croqui só para gerar a imagem dele: carrega o conteúdo,
+   * enquadra os objetos e captura. Quem chama deve restaurar o croqui do usuário
+   * depois com restore().
+   */
+  async renderImage(data: SavedCroqui): Promise<CroquiImage> {
+    this.load({ ...data, view: undefined });
+    this.fitToFeatures();
+    // Conta só os carregamentos do fundo feitos para esta imagem
+    this.baseStatus.clear();
+    return this.captureImage();
+  }
+
+  /** Alguma camada de fundo ligada falhou no último carregamento (BHMap fora do ar)? */
+  baseFalhou(): boolean {
+    return [...this.baseStatus].some(([id, ok]) => !ok && this.base()[id]);
+  }
+
+  /** Volta ao croqui do usuário depois de renderImage(), com o mesmo estado de "não salvo". */
+  restore(data: SavedCroqui, dirty: boolean): void {
+    this.load(data);
+    this.setDirty(dirty);
+  }
+
   /** Abre um .croqui.json, .kml ou .kmz como croqui novo (o atual é substituído). */
   async openFile(file: File): Promise<void> {
     try {

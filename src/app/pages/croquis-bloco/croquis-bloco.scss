@@ -252,3 +252,33 @@
     font-size: 1.25rem;
   }
 }
+
+.no-documento {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.55rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--gray-700);
+  cursor: pointer;
+
+  input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+}
+
+.card.fora-documento {
+  .miniatura img {
+    opacity: 0.45;
+    filter: grayscale(0.6);
+  }
+
+  .no-documento {
+    color: var(--gray-500);
+  }
+}

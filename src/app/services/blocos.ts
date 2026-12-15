@@ -9,6 +9,15 @@ export class BlocosService {
   private collectionName = 'blocos';
   private mapasCollectionName = 'blocos-mapas';
 
+  /**
+   * Cache em memória das leituras da coleção, para as telas não baixarem os
+   * blocos de novo a cada navegação. Vale por CACHE_MS ou até alguma gravação
+   * (importação, mapas, desvios) chamar invalidarCache().
+   */
+  private static readonly CACHE_MS = 5 * 60 * 1000;
+  private cacheTodos?: { quando: number; dados: Promise<any[]> };
+  private cachePublicos?: { quando: number; dados: Promise<any[]> };
+
   constructor(private firestore: Firestore) { }
 
   // Converte data para string YYYY-MM-DD para comparação consistente
@@ -62,6 +71,7 @@ export class BlocosService {
         }
 
         await updateDoc(docRef, updateData);
+        this.invalidarCache();
         return true;
       }
       return false;
@@ -107,6 +117,7 @@ export class BlocosService {
     } else {
       await addDoc(blocosCollection, { ...bloco } as any);
     }
+    this.invalidarCache();
   }
 
   // Salva múltiplos blocos com callback de progresso
@@ -180,27 +191,99 @@ export class BlocosService {
       }
     }
 
+    this.invalidarCache();
     return { total, novos, atualizados, mapasVinculados };
   }
 
-  // Busca todos os blocos
-  async getBlocos(): Promise<any[]> {
-    const blocosCollection = collection(this.firestore, this.collectionName);
-    const querySnapshot = await getDocs(blocosCollection);
+  /** Há blocos em memória (as telas podem mostrá-los sem esperar a rede). */
+  temCache(): boolean {
+    return this.valido(this.cacheTodos) || this.valido(this.cachePublicos);
+  }
 
+  /** Descarta os blocos guardados em memória (chamar depois de gravar blocos). */
+  invalidarCache(): void {
+    this.cacheTodos = undefined;
+    this.cachePublicos = undefined;
+  }
+
+  private valido(cache?: { quando: number }): boolean {
+    return !!cache && Date.now() - cache.quando < BlocosService.CACHE_MS;
+  }
+
+  /** Guarda a leitura em andamento; se ela falhar, não fica no cache. */
+  private guardar(leitura: Promise<any[]>): { quando: number; dados: Promise<any[]> } {
+    const cache = { quando: Date.now(), dados: leitura };
+    leitura.catch(() => {
+      if (this.cacheTodos === cache) this.cacheTodos = undefined;
+      if (this.cachePublicos === cache) this.cachePublicos = undefined;
+    });
+    return cache;
+  }
+
+  /**
+   * Busca todos os blocos. Usa o cache em memória, a não ser que `atualizar`
+   * seja true (botão "Atualizar" da lista). Devolve um array novo a cada chamada
+   * (as telas podem reordenar), com os mesmos objetos.
+   */
+  async getBlocos(atualizar = false): Promise<any[]> {
+    if (atualizar || !this.valido(this.cacheTodos)) {
+      this.invalidarCache();
+      this.cacheTodos = this.guardar(this.lerColecao());
+    }
+    return [...(await this.cacheTodos!.dados)];
+  }
+
+  private async lerColecao(): Promise<any[]> {
+    const querySnapshot = await getDocs(collection(this.firestore, this.collectionName));
     return querySnapshot.docs.map(doc => ({
       id: doc.id,
       ...doc.data()
     }));
   }
 
+  /** Um bloco pelo ID do documento (sem baixar a coleção). */
+  async getBlocoPorId(id: string, atualizar = false): Promise<any | null> {
+    if (!atualizar && this.valido(this.cacheTodos)) {
+      const bloco = (await this.cacheTodos!.dados).find(b => b.id === id);
+      if (bloco) return bloco;
+    }
+    const snapshot = await getDoc(doc(this.firestore, this.collectionName, id));
+    return snapshot.exists() ? { id: snapshot.id, ...snapshot.data() } : null;
+  }
+
   // Busca apenas blocos aprovados e alterados (para acesso público)
-  async getBlocosPublicos(): Promise<any[]> {
-    const blocos = await this.getBlocos();
-    return blocos.filter(bloco => {
-      const status = (bloco.statusDoDesfile || '').toString().toUpperCase().trim();
-      return status === 'APROVADO' || status === 'ALTERADO';
-    });
+  async getBlocosPublicos(atualizar = false): Promise<any[]> {
+    // Se a coleção inteira já está em memória, filtra dela
+    if (!atualizar && this.valido(this.cacheTodos)) {
+      return (await this.cacheTodos!.dados).filter(b => this.ehPublico(b));
+    }
+    if (atualizar || !this.valido(this.cachePublicos)) {
+      this.cachePublicos = this.guardar(this.lerPublicos());
+    }
+    return [...(await this.cachePublicos!.dados)];
+  }
+
+  /** Filtra o status no Firestore: só os aprovados e alterados são baixados. */
+  private async lerPublicos(): Promise<any[]> {
+    const q = query(
+      collection(this.firestore, this.collectionName),
+      where('statusDoDesfile', 'in', BlocosService.STATUS_PUBLICOS_GRAVADOS)
+    );
+    const querySnapshot = await getDocs(q);
+    return querySnapshot.docs
+      .map(doc => ({ id: doc.id, ...doc.data() }) as any)
+      .filter(b => this.ehPublico(b));
+  }
+
+  /** Grafias aceitas na consulta (o Firestore compara o texto exato). */
+  private static readonly STATUS_PUBLICOS_GRAVADOS = [
+    'APROVADO', 'ALTERADO', 'Aprovado', 'Alterado', 'aprovado', 'alterado',
+    'APROVADO ', 'ALTERADO ', ' APROVADO', ' ALTERADO'
+  ];
+
+  private ehPublico(bloco: any): boolean {
+    const status = (bloco.statusDoDesfile || '').toString().toUpperCase().trim();
+    return status === 'APROVADO' || status === 'ALTERADO';
   }
 
   // Busca blocos com limite (para carregamento inicial rápido)
@@ -230,6 +313,7 @@ export class BlocosService {
       }
     }
 
+    this.invalidarCache();
     return total;
   }
 
@@ -237,5 +321,6 @@ export class BlocosService {
   async excluirBloco(id: string): Promise<void> {
     const docRef = doc(this.firestore, this.collectionName, id);
     await deleteDoc(docRef);
+    this.invalidarCache();
   }
 }

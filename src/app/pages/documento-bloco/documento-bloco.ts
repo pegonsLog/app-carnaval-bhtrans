@@ -1,4 +1,4 @@
-import { Component, OnInit, NgZone } from '@angular/core';
+import { Component, OnInit, NgZone, Injector } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
@@ -7,7 +7,6 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { heroArrowLeft, heroPrinter, heroDocumentArrowDown } from '@ng-icons/heroicons/outline';
 import { BlocosService } from '../../services/blocos';
 import { CapasService } from '../../services/capas';
-import { DocxExportService } from '../../services/docx-export.service';
 import { AuthService } from '../../services/auth.service';
 import { Capa } from '../../interfaces/capa.interface';
 import { Croqui } from '../../interfaces/croqui.interface';
@@ -41,7 +40,7 @@ export class DocumentoBlocoComponent implements OnInit {
     private router: Router,
     private blocosService: BlocosService,
     private capasService: CapasService,
-    private docxExportService: DocxExportService,
+    private injector: Injector,
     private authService: AuthService,
     private storage: Storage,
     private ngZone: NgZone,
@@ -71,8 +70,7 @@ export class DocumentoBlocoComponent implements OnInit {
   async carregarDados(blocoId: string) {
     try {
       // Carrega o bloco
-      const blocos = await this.blocosService.getBlocos();
-      this.bloco = blocos.find((b: any) => b.id === blocoId);
+      this.bloco = await this.blocosService.getBlocoPorId(blocoId);
 
       if (!this.bloco) {
         this.errorMessage = 'Bloco não encontrado';
@@ -80,20 +78,15 @@ export class DocumentoBlocoComponent implements OnInit {
         return;
       }
 
-      // Carrega a capa baseada na regional do bloco
-      await this.carregarCapa();
-
-      // Carrega dados do MyMaps se existir
-      if (this.bloco.percursoUrl) {
-        await this.carregarMymaps();
-      }
-
-      // Carrega os croquis do bloco
-      try {
-        this.croquis = await this.croquisService.listarPorBloco(blocoId);
-      } catch (error) {
-        console.error('Erro ao carregar croquis:', error);
-      }
+      // Capa, dados do MyMaps e croquis só dependem do bloco: carrega tudo junto
+      // (uma leitura não espera a outra; no celular isso economiza cerca de 1 s)
+      await Promise.all([
+        this.carregarCapa(),
+        this.bloco.percursoUrl ? this.carregarMymaps() : Promise.resolve(),
+        this.croquisService.listarPorBloco(blocoId)
+          .then((croquis) => (this.croquis = croquis))
+          .catch((error) => console.error('Erro ao carregar croquis:', error)),
+      ]);
 
       // Usa a URL de embed do My Maps salva no bloco (prioridade)
       if (this.bloco.myMapsEmbedUrl) {
@@ -374,7 +367,9 @@ export class DocumentoBlocoComponent implements OnInit {
       const croquis = this.croquis.length > 0
         ? await this.croquisService.carregarImagens(this.bloco.id)
         : [];
-      await this.docxExportService.exportarDocumento(this.bloco, this.capa, this.parsedMymaps, croquis);
+      // A biblioteca do DOCX (~350 KB) só é baixada quando alguém exporta
+      const { DocxExportService } = await import('../../services/docx-export.service');
+      await this.injector.get(DocxExportService).exportarDocumento(this.bloco, this.capa, this.parsedMymaps, croquis);
     } catch (error) {
       console.error('Erro ao exportar DOCX:', error);
     } finally {

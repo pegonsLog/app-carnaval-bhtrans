@@ -16,7 +16,7 @@
         <ng-icon name="heroClipboardDocumentList"></ng-icon>
         Lista por Status
       </a>
-      <button class="refresh-btn" (click)="carregarBlocos()" [disabled]="isLoading" *ngIf="authService.podeEditar">
+      <button class="refresh-btn" (click)="carregarBlocos(true)" [disabled]="isLoading" *ngIf="authService.podeEditar">
         <ng-icon name="heroMagnifyingGlass"></ng-icon>
         {{ isLoading ? 'Carregando...' : 'Atualizar' }}
       </button>

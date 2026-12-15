@@ -201,14 +201,17 @@ export class BlocosListComponent implements OnInit {
     this.carregarBlocos();
   }
 
-  async carregarBlocos() {
+  /** `atualizar` = true: ignora o cache e busca os blocos de novo (botão "Atualizar"). */
+  async carregarBlocos(atualizar = false) {
     this.isLoading = true;
     this.errorMessage = '';
     this.todosCarregados = false;
 
     try {
-      // Carrega apenas os primeiros 10 blocos rapidamente
-      const blocosIniciais = await this.blocosService.getBlocosLimitados(this.limitePaginacao);
+      // Se os blocos já estão em memória, usa direto; senão carrega os primeiros 10 rapidamente
+      const blocosIniciais = !atualizar && this.blocosService.temCache()
+        ? await this.blocosService.getBlocosPublicos()
+        : await this.blocosService.getBlocosLimitados(this.limitePaginacao);
 
       this.ngZone.run(() => {
         let blocosFiltradosPorPerfil = this.filtrarPorPerfil(blocosIniciais);
@@ -223,7 +226,7 @@ export class BlocosListComponent implements OnInit {
       });
 
       // Carrega todos os blocos em background para filtros
-      this.carregarTodosBlocosBackground();
+      this.carregarTodosBlocosBackground(atualizar);
 
     } catch (error: any) {
       console.error('Erro ao carregar blocos:', error);
@@ -234,7 +237,7 @@ export class BlocosListComponent implements OnInit {
     }
   }
 
-  private async carregarTodosBlocosBackground() {
+  private async carregarTodosBlocosBackground(atualizar = false) {
     this.isLoadingTodos = true;
 
     try {
@@ -243,7 +246,7 @@ export class BlocosListComponent implements OnInit {
       });
 
       const todosBlocos = await Promise.race([
-        this.blocosService.getBlocos(),
+        this.blocosService.getBlocosPublicos(atualizar),
         timeoutPromise
       ]);
 
@@ -610,6 +613,7 @@ export class BlocosListComponent implements OnInit {
     try {
       const docRef = doc(this.firestore, 'blocos', bloco.id);
       await updateDoc(docRef, dados);
+      this.blocosService.invalidarCache();
 
       // Atualiza o bloco na lista local
       const index = this.blocos.findIndex(b => b.id === bloco.id);
@@ -658,6 +662,7 @@ export class BlocosListComponent implements OnInit {
           percursoDataUpload: deleteField(),
           myMapsEmbedUrl: deleteField()
         });
+        this.blocosService.invalidarCache();
       }
 
       // Atualiza a lista local
@@ -714,6 +719,7 @@ export class BlocosListComponent implements OnInit {
           percursoDataUpload: deleteField(),
           myMapsEmbedUrl: deleteField()
         });
+        this.blocosService.invalidarCache();
       }
 
       // Atualiza a lista local

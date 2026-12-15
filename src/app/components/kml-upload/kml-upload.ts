@@ -1,3 +1,4 @@
+import { BlocosService } from '../../services/blocos';
 import { Component, Input, Output, EventEmitter, NgZone, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -59,7 +60,8 @@ export class KmlUploadComponent implements OnInit {
   constructor(
     private storage: Storage,
     private firestore: Firestore,
-    private ngZone: NgZone
+    private ngZone: NgZone,
+    private blocosService: BlocosService
   ) { }
 
   async ngOnInit() {
@@ -515,6 +517,7 @@ export class KmlUploadComponent implements OnInit {
       }
 
       await updateDoc(docRef, updateData);
+      this.blocosService.invalidarCache();
     } else {
       // Fallback: busca pelo número de inscrição e data
       const blocosCollection = collection(this.firestore, 'blocos');
@@ -543,6 +546,7 @@ export class KmlUploadComponent implements OnInit {
           }
 
           await updateDoc(docRef, updateData);
+          this.blocosService.invalidarCache();
           break;
         }
       }

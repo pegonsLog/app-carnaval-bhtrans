@@ -1,27 +1,10 @@
 import { Routes } from '@angular/router';
-import { HomeComponent } from './pages/home/home';
-import { ExcelUploadComponent } from './components/excel-upload/excel-upload';
-import { BlocosListComponent } from './components/blocos-list/blocos-list';
-import { BlocosAdminComponent } from './components/blocos-admin/blocos-admin';
-import { CapasComponent } from './components/capas/capas';
-import { DocumentoBlocoComponent } from './pages/documento-bloco/documento-bloco';
-import { LoginComponent } from './pages/login/login';
 import { AcessoPublicoComponent } from './pages/acesso-publico/acesso-publico';
-import { UsuariosListComponent } from './pages/usuarios/usuarios-list/usuarios-list';
-import { UsuarioFormComponent } from './pages/usuarios/usuario-form/usuario-form';
-import { MenuComponent } from './components/menu/menu';
-import { BuscaBlocoComponent } from './pages/busca-bloco/busca-bloco';
-import { BuscaRegionalComponent } from './pages/busca-regional/busca-regional';
-import { BuscaDataComponent } from './pages/busca-data/busca-data';
-import { BuscaLivreComponent } from './pages/busca-livre/busca-livre';
-import { BuscaLinhaComponent } from './pages/busca-linha/busca-linha';
-import { MapaComponent } from './pages/mapa/mapa';
-import { LinhaTcUploadComponent } from './components/linha-tc-upload/linha-tc-upload';
-import { LinhaTcListComponent } from './components/linha-tc-list/linha-tc-list';
 import { authGuard } from './guards/auth.guard';
 import { adminGuard } from './guards/admin.guard';
-import { CroquisBlocoComponent } from './pages/croquis-bloco/croquis-bloco';
 
+// Telas carregadas sob demanda: o celular só baixa o código da tela aberta.
+// A consulta pública ('') fica no carregamento inicial por ser a porta de entrada.
 export const routes: Routes = [
     {
         path: '',
@@ -29,26 +12,26 @@ export const routes: Routes = [
     },
     {
         path: 'login',
-        component: LoginComponent
+        loadComponent: () => import('./pages/login/login').then(m => m.LoginComponent)
     },
     {
         path: 'admin',
-        component: BlocosListComponent,
+        loadComponent: () => import('./components/blocos-list/blocos-list').then(m => m.BlocosListComponent),
         canActivate: [authGuard]
     },
     {
         path: 'admin/blocos',
-        component: BlocosAdminComponent,
+        loadComponent: () => import('./components/blocos-admin/blocos-admin').then(m => m.BlocosAdminComponent),
         canActivate: [authGuard]
     },
     {
         path: 'home',
-        component: HomeComponent,
+        loadComponent: () => import('./pages/home/home').then(m => m.HomeComponent),
         canActivate: [authGuard]
     },
     {
         path: 'importar',
-        component: ExcelUploadComponent,
+        loadComponent: () => import('./components/excel-upload/excel-upload').then(m => m.ExcelUploadComponent),
         canActivate: [authGuard]
     },
     {
@@ -58,70 +41,70 @@ export const routes: Routes = [
     },
     {
         path: 'capas',
-        component: CapasComponent,
+        loadComponent: () => import('./components/capas/capas').then(m => m.CapasComponent),
         canActivate: [authGuard]
     },
     {
         path: 'documento/:id',
-        component: DocumentoBlocoComponent
+        loadComponent: () => import('./pages/documento-bloco/documento-bloco').then(m => m.DocumentoBlocoComponent)
     },
     {
         path: 'usuarios',
-        component: UsuariosListComponent,
+        loadComponent: () => import('./pages/usuarios/usuarios-list/usuarios-list').then(m => m.UsuariosListComponent),
         canActivate: [authGuard]
     },
     {
         path: 'usuarios/novo',
-        component: UsuarioFormComponent,
+        loadComponent: () => import('./pages/usuarios/usuario-form/usuario-form').then(m => m.UsuarioFormComponent),
         canActivate: [authGuard]
     },
     {
         path: 'usuarios/editar/:id',
-        component: UsuarioFormComponent,
+        loadComponent: () => import('./pages/usuarios/usuario-form/usuario-form').then(m => m.UsuarioFormComponent),
         canActivate: [authGuard]
     },
     {
         path: 'menu',
-        component: MenuComponent,
+        loadComponent: () => import('./components/menu/menu').then(m => m.MenuComponent),
         canActivate: [authGuard]
     },
     {
         path: 'busca-bloco',
-        component: BuscaBlocoComponent
+        loadComponent: () => import('./pages/busca-bloco/busca-bloco').then(m => m.BuscaBlocoComponent)
     },
     {
         path: 'busca-regional',
-        component: BuscaRegionalComponent
+        loadComponent: () => import('./pages/busca-regional/busca-regional').then(m => m.BuscaRegionalComponent)
     },
     {
         path: 'busca-data',
-        component: BuscaDataComponent
+        loadComponent: () => import('./pages/busca-data/busca-data').then(m => m.BuscaDataComponent)
     },
     {
         path: 'busca-livre',
-        component: BuscaLivreComponent
+        loadComponent: () => import('./pages/busca-livre/busca-livre').then(m => m.BuscaLivreComponent)
     },
     {
         path: 'busca-linha',
-        component: BuscaLinhaComponent
+        loadComponent: () => import('./pages/busca-linha/busca-linha').then(m => m.BuscaLinhaComponent)
     },
     {
         path: 'mapa',
-        component: MapaComponent
+        loadComponent: () => import('./pages/mapa/mapa').then(m => m.MapaComponent)
     },
     {
         path: 'linhas-tc',
-        component: LinhaTcListComponent,
+        loadComponent: () => import('./components/linha-tc-list/linha-tc-list').then(m => m.LinhaTcListComponent),
         canActivate: [authGuard]
     },
     {
         path: 'linhas-tc/importar',
-        component: LinhaTcUploadComponent,
+        loadComponent: () => import('./components/linha-tc-upload/linha-tc-upload').then(m => m.LinhaTcUploadComponent),
         canActivate: [authGuard]
     },
     {
         path: 'croquis/:blocoId',
-        component: CroquisBlocoComponent,
+        loadComponent: () => import('./pages/croquis-bloco/croquis-bloco').then(m => m.CroquisBlocoComponent),
         canActivate: [adminGuard]
     },
     {

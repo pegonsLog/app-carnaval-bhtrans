@@ -15,6 +15,10 @@
       }
     </div>
     @if (!carregando() && !erro()) {
+      <button class="btn-documento" (click)="abrirDocumento()" title="Abrir o documento do bloco, com os croquis marcados">
+        <ng-icon name="heroDocumentText"></ng-icon>
+        <span>Ver Documento</span>
+      </button>
       <button class="btn-novo" (click)="novo()" [disabled]="!podeCriar"
         [title]="podeCriar ? 'Criar um croqui para este bloco' : 'Limite de ' + limite + ' croquis por bloco'">
         <ng-icon name="heroPlus"></ng-icon>

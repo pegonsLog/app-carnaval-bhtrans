@@ -153,10 +153,51 @@
 .dados-page,
 .mapa-page,
 .croqui-page,
+.quantitativos-page,
 .dados-operacionais-page,
 .desvios-page {
   min-height: auto;
   padding: 15mm;
+}
+
+.tabela-quantitativos {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10pt;
+  page-break-inside: auto;
+
+  th,
+  td {
+    padding: 2mm 2.5mm;
+    border: 1px solid #cbd5e1;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    background: #f0f4f8;
+    font-weight: 700;
+    color: #1a365d;
+  }
+
+  tr {
+    page-break-inside: avoid;
+  }
+
+  .col-num {
+    width: 8mm;
+    text-align: center;
+  }
+
+  .col-qtd {
+    width: 16mm;
+    text-align: center;
+  }
+
+  tfoot td {
+    font-weight: 700;
+    background: #f8fafc;
+  }
 }
 
 .croqui-bloco-info {

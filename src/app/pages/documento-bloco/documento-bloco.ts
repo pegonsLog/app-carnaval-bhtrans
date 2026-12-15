@@ -11,6 +11,14 @@ import { AuthService } from '../../services/auth.service';
 import { Capa } from '../../interfaces/capa.interface';
 import { Croqui } from '../../interfaces/croqui.interface';
 import { CroquisService } from '../../services/croquis.service';
+import {
+  ORDEM_QUANTITATIVOS,
+  Quantitativo,
+  TIPOS_QUANTITATIVO,
+  TipoQuantitativo,
+  lerQuantitativos,
+  totalQuantitativos,
+} from '../../interfaces/quantitativos.interface';
 
 @Component({
   selector: 'app-documento-bloco',
@@ -413,6 +421,15 @@ export class DocumentoBlocoComponent implements OnInit {
   formatNumber(value: number | undefined): string {
     if (value === undefined || value === null) return '-';
     return value.toLocaleString('pt-BR');
+  }
+
+  /** Quantitativos com itens, na ordem do documento (fechamentos, reservas, agentes, faixas). */
+  get quantitativos(): { tipo: TipoQuantitativo; itens: Quantitativo[]; total: number }[] {
+    if (!this.bloco) return [];
+    return ORDEM_QUANTITATIVOS.map((campo) => {
+      const itens = lerQuantitativos(this.bloco, campo);
+      return { tipo: TIPOS_QUANTITATIVO[campo], itens, total: totalQuantitativos(itens) };
+    }).filter((q) => q.itens.length > 0);
   }
 
   getTotalAgentes(): number {

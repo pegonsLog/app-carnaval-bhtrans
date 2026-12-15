@@ -1,0 +1,80 @@
+<div class="modal-overlay" (click)="onFechar()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <button class="close-btn" (click)="onFechar()" [disabled]="salvando" title="Fechar">
+      <ng-icon name="heroXMark"></ng-icon>
+    </button>
+
+    <div class="modal-header">
+      <h3>{{ tipo.titulo }} - {{ bloco?.nomeDoBloco }}</h3>
+    </div>
+
+    <div class="lista-container" *ngIf="!mostrarForm">
+      <button class="btn-adicionar" (click)="abrirFormNovo()" [disabled]="salvando">
+        <ng-icon name="heroPlus"></ng-icon>
+        Adicionar {{ tipo.item }}
+      </button>
+
+      <div class="lista-vazia" *ngIf="itens.length === 0">
+        {{ nenhum }} {{ tipo.item }} {{ cadastrado }}
+      </div>
+
+      <div class="lista-itens" *ngIf="itens.length > 0">
+        <div class="item" *ngFor="let item of itens; let i = index">
+          <div class="item-info">
+            <span class="item-principal">{{ item.local }}</span>
+            <span class="item-secundario" *ngIf="item.descricao">
+              <strong *ngIf="tipo.rotuloDescricao !== 'Descrição'">{{ tipo.rotuloDescricao }}:</strong>
+              {{ item.descricao }}
+            </span>
+            <span class="item-badge">Qtd: {{ item.quantidade }}</span>
+          </div>
+          <div class="item-acoes">
+            <button class="btn-editar" (click)="editarItem(item, i)" [disabled]="salvando" title="Editar">
+              <ng-icon name="heroPencil"></ng-icon>
+            </button>
+            <button class="btn-excluir" (click)="excluirItem(i)" [disabled]="salvando" title="Excluir">
+              <ng-icon name="heroTrash"></ng-icon>
+            </button>
+          </div>
+        </div>
+        <div class="lista-total">Total: <strong>{{ total }}</strong></div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-cancelar" (click)="onFechar()" [disabled]="salvando">Cancelar</button>
+        <button class="btn-salvar" (click)="onSalvar()" [disabled]="salvando">
+          {{ salvando ? 'Salvando...' : 'Salvar Alterações' }}
+        </button>
+      </div>
+    </div>
+
+    <form class="form-container" *ngIf="mostrarForm" (ngSubmit)="salvarItem()">
+      <h4>{{ indiceEditando >= 0 ? 'Editar' : 'Adicionar' }} {{ tipo.item }}</h4>
+
+      <div class="form-group">
+        <label for="quant-local">Local *</label>
+        <input id="quant-local" name="local" type="text" [(ngModel)]="formItem.local"
+          [placeholder]="tipo.exemploLocal" maxlength="200" required>
+      </div>
+
+      <div class="form-group">
+        <label for="quant-quantidade">Quantidade *</label>
+        <input id="quant-quantidade" name="quantidade" type="number" [(ngModel)]="formItem.quantidade"
+          min="1" step="1" required>
+      </div>
+
+      <div class="form-group">
+        <label for="quant-descricao">{{ tipo.rotuloDescricao }}</label>
+        <textarea id="quant-descricao" name="descricao" rows="3" [(ngModel)]="formItem.descricao"
+          [placeholder]="tipo.exemploDescricao" maxlength="500"></textarea>
+      </div>
+
+      <div class="form-footer">
+        <button type="button" class="btn-cancelar" (click)="cancelarForm()">Cancelar</button>
+        <button type="submit" class="btn-salvar" [disabled]="!formValido">
+          {{ indiceEditando >= 0 ? 'Atualizar' : 'Adicionar' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

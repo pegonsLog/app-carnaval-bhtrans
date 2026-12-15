@@ -382,6 +382,46 @@
 
     </div>
 
+    <!-- PÁGINA: QUANTITATIVOS (fechamentos, reservas de área, agentes, faixas de pano) -->
+    <ng-container *ngIf="quantitativos as lista">
+      <div class="a4-page quantitativos-page" *ngIf="lista.length > 0">
+        <div class="doc-header">
+          <div class="header-text">
+            <h1>QUANTITATIVOS OPERACIONAIS</h1>
+            <p class="subtitle">{{ bloco.nomeDoBloco }}</p>
+          </div>
+        </div>
+        <section class="doc-section" *ngFor="let q of lista">
+          <h3 class="section-title">{{ q.tipo.titulo | uppercase }}</h3>
+          <table class="tabela-quantitativos">
+            <thead>
+              <tr>
+                <th class="col-num">#</th>
+                <th>Local</th>
+                <th class="col-qtd">Qtd.</th>
+                <th>{{ q.tipo.rotuloDescricao }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of q.itens; let i = index">
+                <td class="col-num">{{ i + 1 }}</td>
+                <td>{{ item.local }}</td>
+                <td class="col-qtd">{{ item.quantidade }}</td>
+                <td>{{ item.descricao || '-' }}</td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="2">Total</td>
+                <td class="col-qtd">{{ q.total }}</td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        </section>
+      </div>
+    </ng-container>
+
     <!-- PÁGINA: DETALHAMENTO DE DESVIOS COMPLEXOS -->
     <div class="a4-page desvios-page" *ngIf="bloco.desvios?.length > 0">
       <div class="doc-header">

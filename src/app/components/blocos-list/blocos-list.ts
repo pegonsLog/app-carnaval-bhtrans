@@ -24,11 +24,8 @@ import { CrudReservaAreaComponent } from '../crud-reserva-area/crud-reserva-area
 import { CrudSinalizacaoComponent } from '../crud-sinalizacao/crud-sinalizacao';
 import { MapaModalComponent } from '../mapa-modal/mapa-modal';
 
-import { Agentes } from '../../interfaces/agentes.interface';
 import { Desvios } from '../../interfaces/desvios.interface';
-import { FaixaTecido } from '../../interfaces/faixa-tecido.interface';
-import { Fechamentos } from '../../interfaces/fechamentos.interface';
-import { ReservaDeArea } from '../../interfaces/reserva-de-area.interface';
+import { Quantitativo } from '../../interfaces/quantitativos.interface';
 import { Sinalizacao } from '../../interfaces/sinalizacao.interface';
 
 @Component({
@@ -102,6 +99,8 @@ export class BlocosListComponent implements OnInit {
   blocoParaCrudFechamentos: any = null;
   blocoParaCrudReservasArea: any = null;
   blocoParaCrudSinalizacoes: any = null;
+  /** Gravando dados de um CRUD no Firestore (o modal fica travado até terminar). */
+  salvandoCrud = false;
 
   // Controle do modal de mapa
   mapaUrl: string = '';
@@ -577,39 +576,35 @@ export class BlocosListComponent implements OnInit {
     this.voltarParaModalAcoes();
   }
 
-  async salvarAgentes(agentes: Agentes[]) {
-    await this.salvarDadosBloco(this.blocoParaCrudAgentes, { agentes });
-    this.fecharCrudAgentes();
+  async salvarAgentes(agentes: Quantitativo[]) {
+    if (await this.salvarDadosBloco(this.blocoParaCrudAgentes, { agentes })) this.ngZone.run(() => this.fecharCrudAgentes());
   }
 
   async salvarDesvios(desvios: Desvios[]) {
-    await this.salvarDadosBloco(this.blocoParaCrudDesvios, { desvios });
-    this.fecharCrudDesvios();
+    if (await this.salvarDadosBloco(this.blocoParaCrudDesvios, { desvios })) this.ngZone.run(() => this.fecharCrudDesvios());
   }
 
-  async salvarFaixasTecido(faixasTecido: FaixaTecido[]) {
-    await this.salvarDadosBloco(this.blocoParaCrudFaixasTecido, { faixasTecido });
-    this.fecharCrudFaixasTecido();
+  async salvarFaixasTecido(faixasTecido: Quantitativo[]) {
+    if (await this.salvarDadosBloco(this.blocoParaCrudFaixasTecido, { faixasTecido })) this.ngZone.run(() => this.fecharCrudFaixasTecido());
   }
 
-  async salvarFechamentos(fechamentos: Fechamentos[]) {
-    await this.salvarDadosBloco(this.blocoParaCrudFechamentos, { fechamentos });
-    this.fecharCrudFechamentos();
+  async salvarFechamentos(fechamentos: Quantitativo[]) {
+    if (await this.salvarDadosBloco(this.blocoParaCrudFechamentos, { fechamentos })) this.ngZone.run(() => this.fecharCrudFechamentos());
   }
 
-  async salvarReservasArea(reservasArea: ReservaDeArea[]) {
-    await this.salvarDadosBloco(this.blocoParaCrudReservasArea, { reservasArea });
-    this.fecharCrudReservasArea();
+  async salvarReservasArea(reservasArea: Quantitativo[]) {
+    if (await this.salvarDadosBloco(this.blocoParaCrudReservasArea, { reservasArea })) this.ngZone.run(() => this.fecharCrudReservasArea());
   }
 
   async salvarSinalizacoes(sinalizacoes: Sinalizacao[]) {
-    await this.salvarDadosBloco(this.blocoParaCrudSinalizacoes, { sinalizacoes });
-    this.fecharCrudSinalizacoes();
+    if (await this.salvarDadosBloco(this.blocoParaCrudSinalizacoes, { sinalizacoes })) this.ngZone.run(() => this.fecharCrudSinalizacoes());
   }
 
-  private async salvarDadosBloco(bloco: any, dados: any) {
-    if (!bloco?.id) return;
+  /** Grava campos no bloco. Devolve true se gravou (o modal só fecha nesse caso). */
+  private async salvarDadosBloco(bloco: any, dados: any): Promise<boolean> {
+    if (!bloco?.id || this.salvandoCrud) return false;
 
+    this.salvandoCrud = true;
     try {
       const docRef = doc(this.firestore, 'blocos', bloco.id);
       await updateDoc(docRef, dados);
@@ -620,9 +615,13 @@ export class BlocosListComponent implements OnInit {
       if (index !== -1) {
         this.blocos[index] = { ...this.blocos[index], ...dados };
       }
+      return true;
     } catch (error: any) {
       console.error('Erro ao salvar dados:', error);
       alert(`Erro ao salvar: ${error.message}`);
+      return false;
+    } finally {
+      this.ngZone.run(() => (this.salvandoCrud = false));
     }
   }
 

@@ -4,7 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { Storage, ref, getBytes } from '@angular/fire/storage';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { heroArrowLeft, heroPrinter, heroDocumentArrowDown } from '@ng-icons/heroicons/outline';
+import { heroArrowLeft, heroPrinter, heroDocumentArrowDown, heroMap } from '@ng-icons/heroicons/outline';
 import { BlocosService } from '../../services/blocos';
 import { CapasService } from '../../services/capas';
 import { AuthService } from '../../services/auth.service';
@@ -15,7 +15,7 @@ import { CroquisService } from '../../services/croquis.service';
 @Component({
   selector: 'app-documento-bloco',
   imports: [CommonModule, NgIcon],
-  viewProviders: [provideIcons({ heroArrowLeft, heroPrinter, heroDocumentArrowDown })],
+  viewProviders: [provideIcons({ heroArrowLeft, heroPrinter, heroDocumentArrowDown, heroMap })],
   templateUrl: './documento-bloco.html',
   styleUrl: './documento-bloco.scss'
 })
@@ -355,6 +355,15 @@ export class DocumentoBlocoComponent implements OnInit {
       // Se não está logado, volta para a busca pública
       this.router.navigate(['/']);
     }
+  }
+
+  /** Botão "Croquis": só administradores (a tela de croquis exige esse perfil). */
+  get podeAbrirCroquis(): boolean {
+    return this.authService.isAdmin && !!this.bloco?.id;
+  }
+
+  abrirCroquis() {
+    if (this.bloco?.id) this.router.navigate(['/croquis', this.bloco.id]);
   }
 
   imprimir() {

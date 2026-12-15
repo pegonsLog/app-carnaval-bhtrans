@@ -7,6 +7,11 @@
     </button>
     <h1>Documento do Bloco</h1>
     <div class="header-buttons">
+      <button class="btn-croquis" *ngIf="podeAbrirCroquis" (click)="abrirCroquis()" [disabled]="isLoading"
+        title="Abrir os croquis deste bloco">
+        <ng-icon name="heroMap"></ng-icon>
+        <span class="btn-text">Croquis</span>
+      </button>
       <button class="btn-exportar" (click)="exportarDocx()" [disabled]="isLoading || exportandoDocx">
         <ng-icon name="heroDocumentArrowDown"></ng-icon>
         <span class="btn-text">{{ exportandoDocx ? 'Gerando...' : 'Exportar DOCX' }}</span>

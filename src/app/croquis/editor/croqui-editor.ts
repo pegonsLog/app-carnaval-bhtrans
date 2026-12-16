@@ -19,7 +19,15 @@ import { LayersPanel } from './components/layers-panel';
 import { BasePanel } from './components/base-panel';
 import { PropertiesPanel } from './components/properties-panel';
 import { SearchBox } from './components/search-box';
+import { BibliotecaPanel } from './components/biblioteca-panel';
 import { AutoFocus } from './shared/auto-focus';
+import {
+  BibliotecaCroqui,
+  separarIcones,
+  type ArmazenamentoBiblioteca,
+  type NovoItemBiblioteca,
+} from './biblioteca';
+import type { KmlImportResult } from './export/kml-import';
 
 const SHORTCUTS: Record<string, Tool> = {
   v: 'select',
@@ -59,15 +67,25 @@ export interface CroquiSalvo {
  */
 @Component({
   selector: 'app-croqui-editor',
-  imports: [IconComponent, Toolbar, LayersPanel, BasePanel, PropertiesPanel, SearchBox, AutoFocus],
+  imports: [
+    IconComponent,
+    Toolbar,
+    LayersPanel,
+    BasePanel,
+    PropertiesPanel,
+    SearchBox,
+    BibliotecaPanel,
+    AutoFocus,
+  ],
   templateUrl: './croqui-editor.html',
   styleUrl: './croqui-editor.css',
   encapsulation: ViewEncapsulation.None,
-  providers: [CroquiStore],
+  providers: [CroquiStore, BibliotecaCroqui],
   host: { '(document:keydown)': 'onKey($event)', class: 'croqui-root' },
 })
 export class CroquiEditorComponent implements OnDestroy {
   protected readonly store = inject(CroquiStore);
+  protected readonly biblioteca = inject(BibliotecaCroqui);
   private readonly zone = inject(NgZone);
   protected readonly icons = Icons;
 
@@ -83,6 +101,11 @@ export class CroquiEditorComponent implements OnDestroy {
   readonly saveNovo = input<((croqui: CroquiSalvo) => Promise<void>) | null>(null);
   /** Quantos croquis o bloco ainda pode receber (limite por bloco). */
   readonly vagas = input(0);
+  /**
+   * Onde fica a biblioteca de objetos (a mesma para todos os croquis). Sem ela, a biblioteca
+   * não aparece e a pasta ICONES de um KMZ vira uma camada comum.
+   */
+  readonly armazenamentoBiblioteca = input<ArmazenamentoBiblioteca | null>(null);
   readonly voltar = output<void>();
   /** Croquis criados a partir de um KMZ (o editor pode voltar para a lista). */
   readonly importados = output<number>();
@@ -142,6 +165,7 @@ export class CroquiEditorComponent implements OnDestroy {
     // O mapa roda fora da zona do Angular: os sinais atualizam a tela sem
     // disparar a detecção de mudanças a cada movimento do mouse.
     afterNextRender(() => {
+      this.biblioteca.configurar(this.armazenamentoBiblioteca());
       // Croqui aberto do Firebase já tem nome; um croqui novo pede o nome ao salvar
       if (this.initial()) this.nomeDefinido.set(true);
       this.zone.runOutsideAngular(() =>
@@ -288,10 +312,15 @@ export class CroquiEditorComponent implements OnDestroy {
 
   // ---------- importar KMZ como vários croquis ----------
 
-  /** Janela de importação: arquivo lido e lista de croquis que podem ser criados. */
+  /**
+   * Janela de importação: arquivo lido (sem a pasta ICONES), lista de croquis que podem ser
+   * criados e os objetos da pasta ICONES, que vão para a biblioteca.
+   */
   protected readonly importacao = signal<{
     arquivo: File;
     itens: ItemImportacao[];
+    resultado: KmlImportResult;
+    icones: NovoItemBiblioteca[];
   } | null>(null);
   /** Progresso da criação dos croquis (null = parado). */
   protected readonly criando = signal<{ atual: number; total: number; nome: string } | null>(null);
@@ -301,18 +330,24 @@ export class CroquiEditorComponent implements OnDestroy {
   );
 
   private async prepararImportacao(arquivo: File): Promise<void> {
-    let resultado;
+    let lido: KmlImportResult;
     try {
-      resultado = await this.store.readKml(arquivo);
+      lido = await this.store.readKml(arquivo);
     } catch (e) {
       this.store.flash(e instanceof Error ? e.message : 'Não foi possível abrir o arquivo.');
       return;
     }
+    // A pasta ICONES do My Maps vai para a biblioteca de objetos: não vira camada nem croqui
+    const { croqui: semIcones, icones } = this.biblioteca.ativa()
+      ? separarIcones(lido.croqui)
+      : { croqui: lido.croqui, icones: [] as NovoItemBiblioteca[] };
+    const resultado: KmlImportResult = { ...lido, croqui: semIcones };
     const base = resultado.croqui;
     // Camadas com objetos, na ordem do arquivo (no croqui a de cima é a última)
     const camadas = [...base.layers].reverse().filter((l) => contarObjetos(l.features) > 0);
     if (camadas.length === 0) {
-      this.store.flash('Nenhum ponto, linha ou polígono encontrado no arquivo.');
+      if (icones.length) await this.soIcones(icones);
+      else this.store.flash('Nenhum ponto, linha ou polígono encontrado no arquivo.');
       return;
     }
     const total = camadas.reduce((n, l) => n + contarObjetos(l.features), 0);
@@ -354,7 +389,29 @@ export class CroquiEditorComponent implements OnDestroy {
       item.marcado = vagas > 0;
       if (item.marcado) vagas--;
     }
-    this.importacao.set({ arquivo, itens });
+    this.importacao.set({ arquivo, itens, resultado, icones });
+  }
+
+  /** Arquivo só com a pasta ICONES (ex.: a camada exportada do My Maps): atualiza a biblioteca. */
+  private async soIcones(icones: NovoItemBiblioteca[]): Promise<void> {
+    const pergunta =
+      `O arquivo só tem a pasta ICONES, com ${icones.length} objeto(s). ` +
+      'Atualizar a biblioteca de objetos com eles?\n\n' +
+      'Os itens com o mesmo nome de um item da biblioteca são atualizados.';
+    if (!confirm(pergunta)) return;
+    const resumo = await this.levarParaBiblioteca(icones);
+    this.store.flash(resumo ? `Biblioteca atualizada: ${resumo}.` : this.textoBiblioteca(null));
+  }
+
+  /** Grava os itens na biblioteca. Devolve o resumo ("2 novo(s) e 67 atualizado(s)") ou null. */
+  private async levarParaBiblioteca(icones: NovoItemBiblioteca[]): Promise<string | null> {
+    try {
+      const { novos, atualizados } = await this.biblioteca.incorporar(icones);
+      return `${novos} item(ns) novo(s) e ${atualizados} atualizado(s)`;
+    } catch (e) {
+      console.error('Erro ao gravar a pasta ICONES na biblioteca:', e);
+      return null;
+    }
   }
 
   protected alternarItem(indice: number): void {
@@ -374,7 +431,22 @@ export class CroquiEditorComponent implements OnDestroy {
   protected async abrirNesteCroqui(): Promise<void> {
     const imp = this.importacao();
     this.importacao.set(null);
-    if (imp) await this.store.openFile(imp.arquivo);
+    if (!imp) return;
+    const resumo = imp.icones.length ? await this.levarParaBiblioteca(imp.icones) : null;
+    try {
+      this.store.openKmlResult(imp.resultado);
+    } catch (e) {
+      this.store.flash(e instanceof Error ? e.message : 'Não foi possível abrir o arquivo.');
+      return;
+    }
+    if (imp.icones.length) this.store.flash(`${this.store.message() ?? ''} ${this.textoBiblioteca(resumo)}`.trim());
+  }
+
+  /** Aviso sobre a pasta ICONES depois da importação. */
+  private textoBiblioteca(resumo: string | null): string {
+    return resumo
+      ? `Pasta ICONES na biblioteca: ${resumo}.`
+      : 'Não foi possível gravar a pasta ICONES na biblioteca de objetos.';
   }
 
   /**
@@ -388,6 +460,11 @@ export class CroquiEditorComponent implements OnDestroy {
     const itens = imp.itens.filter((i) => i.marcado);
     if (!itens.length || itens.length > this.vagas()) return;
     this.importacao.set(null);
+    // A pasta ICONES vai para a biblioteca enquanto os croquis são criados
+    // (undefined = o arquivo não tinha a pasta; null = não conseguiu gravar)
+    const biblioteca: Promise<string | null | undefined> = imp.icones.length
+      ? this.levarParaBiblioteca(imp.icones)
+      : Promise.resolve(undefined);
 
     const atual = this.store.serialize();
     const alterado = this.store.hasUnsavedChanges();
@@ -420,12 +497,18 @@ export class CroquiEditorComponent implements OnDestroy {
       this.criando.set(null);
     }
 
+    const resumo = await biblioteca;
+    const avisoBiblioteca = resumo === undefined ? '' : this.textoBiblioteca(resumo);
     if (erro) {
-      this.store.flash(`${criados} de ${itens.length} croqui(s) criado(s). Parou por um erro: ${erro}`);
-    } else if (!this.store.hasUnsavedChanges()) {
+      this.store.flash(
+        `${criados} de ${itens.length} croqui(s) criado(s). Parou por um erro: ${erro} ${avisoBiblioteca}`.trim(),
+      );
+    } else if (!this.store.hasUnsavedChanges() && resumo !== null) {
       this.importados.emit(criados);
     } else {
-      this.store.flash(`${criados} croqui(s) criado(s). Eles estão na lista de croquis do bloco.`);
+      this.store.flash(
+        `${criados} croqui(s) criado(s). Eles estão na lista de croquis do bloco. ${avisoBiblioteca}`.trim(),
+      );
     }
   }
 
@@ -437,6 +520,11 @@ export class CroquiEditorComponent implements OnDestroy {
     }
     if (this.importacao()) {
       if (event.key === 'Escape') this.fecharImportacao();
+      return;
+    }
+    // Janela de nome da biblioteca aberta: os atalhos do editor ficam desligados
+    if (this.biblioteca.pedidoNome()) {
+      if (event.key === 'Escape') this.biblioteca.fecharPedido();
       return;
     }
     // Com a janela de nome aberta, os atalhos do editor ficam desligados
@@ -471,7 +559,7 @@ export class CroquiEditorComponent implements OnDestroy {
       this.store.finishDrawing();
     } else if (!event.ctrlKey && !event.metaKey && !event.altKey) {
       if (key === 'i') this.toolbar().pick('image');
-      else if (SHORTCUTS[key]) this.store.setTool(SHORTCUTS[key]);
+      else if (SHORTCUTS[key]) this.toolbar().pick(SHORTCUTS[key]);
     }
   }
 }

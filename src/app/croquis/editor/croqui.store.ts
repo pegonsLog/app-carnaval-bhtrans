@@ -47,6 +47,13 @@ import {
 import { captureMap } from './export/capture';
 import { RotateHandle, isRotatableShape, normalizeDeg, rotationCenter } from './map/rotate';
 import { wheelPan } from './map/wheel-pan';
+import {
+  itemDeObjeto,
+  itensUnicos,
+  type ItemBiblioteca,
+  type NovoItemBiblioteca,
+} from './biblioteca';
+import type { KmlImportResult } from './export/kml-import';
 
 export type Tool = 'select' | FeatureKind;
 
@@ -187,6 +194,14 @@ export class CroquiStore {
   readonly pendingImage = signal<{ src: string; width: number } | null>(null);
   /** Linha/seta sendo prolongada ('fim' ou 'inicio'), ou null. */
   readonly extending = signal<'fim' | 'inicio' | null>(null);
+  /** Item da biblioteca em uso: os próximos objetos saem com o estilo e o nome dele. */
+  readonly modelo = signal<ItemBiblioteca | null>(null);
+  /** Estilo, imagem e trava de antes do item da biblioteca (voltam quando ele deixa de ser usado). */
+  private antesDoModelo?: {
+    props: Omit<CroquiProps, 'kind'>;
+    image: { src: string; width: number } | null;
+    lock: Record<'image' | 'symbol', boolean>;
+  };
 
   readonly activeLayer = computed(
     () => this.layers().find((l) => l.id === this.activeLayerId()) ?? null,
@@ -549,6 +564,8 @@ export class CroquiStore {
 
   setTool(tool: Tool): void {
     if (this.extending() && tool !== 'select') this.stopExtending(true);
+    // Outra ferramenta (ou Esc) encerra o uso do item da biblioteca
+    if (tool !== this.modelo()?.kind) this.encerrarModelo();
     if (tool !== 'select' && !this.canDraw()) {
       this.flash('Escolha uma camada visível e desbloqueada para desenhar.');
       return;
@@ -571,6 +588,83 @@ export class CroquiStore {
     this.drawProps.update((p) => ({ ...p, ...rest }));
   }
 
+  // ---------- biblioteca de objetos ----------
+
+  /**
+   * Passa a criar objetos iguais ao item da biblioteca: ícones e textos com um clique no
+   * mapa (a ferramenta continua ativa para pôr vários), linhas e polígonos desenhando.
+   */
+  usarModelo(item: ItemBiblioteca): void {
+    if (this.extending()) this.stopExtending(true);
+    if (!this.canDraw()) {
+      this.flash('Escolha uma camada visível e desbloqueada para desenhar.');
+      return;
+    }
+    if (item.kind === 'image' && !item.props.image) return;
+    this.encerrarModelo();
+    this.antesDoModelo = {
+      props: this.drawProps(),
+      image: this.pendingImage(),
+      lock: this.drawLock(),
+    };
+    const { image, imageWidth, lockScale, refResolution: _ref, ...estilo } = item.props;
+    this.drawProps.set({ ...DEFAULT_PROPS, ...estilo, name: item.nome });
+    if (item.kind === 'image') this.pendingImage.set({ src: image!, width: imageWidth || 400 });
+    if (item.kind === 'image' || item.kind === 'symbol') {
+      const kind = item.kind;
+      this.drawLock.update((l) => ({ ...l, [kind]: !!lockScale }));
+    }
+    this.modelo.set(item);
+    this.setTool(item.kind);
+  }
+
+  /**
+   * Deixa de usar o item da biblioteca e volta o estilo do próximo desenho ao que era antes.
+   * Escolher uma ferramenta na barra (ou pelo atalho) também encerra, mesmo que seja do
+   * mesmo tipo do item.
+   */
+  encerrarModelo(): void {
+    if (!this.modelo()) return;
+    this.modelo.set(null);
+    const antes = this.antesDoModelo;
+    this.antesDoModelo = undefined;
+    if (antes) {
+      this.drawProps.set(antes.props);
+      this.pendingImage.set(antes.image);
+      this.drawLock.set(antes.lock);
+    }
+  }
+
+  /**
+   * "Preso ao mapa" de uma imagem ou símbolo novo. Um item da biblioteca preso ao mapa, no
+   * tamanho dele, sai cobrindo a mesma área do original, em qualquer zoom.
+   */
+  private travaDoNovoObjeto(kind: 'image' | 'symbol'): Partial<CroquiProps> {
+    const lockScale = this.drawLock()[kind];
+    const ref = this.modelo()?.props;
+    if (lockScale && ref?.lockScale && ref.refResolution && this.drawProps().size === ref.size) {
+      return { lockScale, refResolution: ref.refResolution };
+    }
+    return { lockScale, refResolution: this.map?.getView().getResolution() };
+  }
+
+  /** O objeto selecionado como item da biblioteca (estilo e nome). */
+  itemDoSelecionado(): NovoItemBiblioteca | null {
+    const feature = this.selected();
+    return feature ? itemDeObjeto(feature.getProperties()) : null;
+  }
+
+  /** Os objetos de uma camada como itens da biblioteca (um por nome). */
+  itensDaCamada(id: string): NovoItemBiblioteca[] {
+    const layer = this.layers().find((l) => l.id === id);
+    const features = layer?.olLayer.getSource()?.getFeatures() ?? [];
+    return itensUnicos(
+      features
+        .map((f) => itemDeObjeto(f.getProperties()))
+        .filter((item): item is NovoItemBiblioteca => !!item),
+    );
+  }
+
   /** Recria a interação de desenho conforme a ferramenta e a camada ativa. */
   private refreshDraw(): void {
     if (!this.map) return;
@@ -590,7 +684,10 @@ export class CroquiStore {
       .getInteractions()
       .forEach((i) => i instanceof DoubleClickZoom && i.setActive(!drawing));
     if (!drawing || !layer) {
-      if (tool !== 'select') this.tool.set('select');
+      if (tool !== 'select') {
+        this.tool.set('select');
+        this.encerrarModelo();
+      }
       return;
     }
 
@@ -626,6 +723,7 @@ export class CroquiStore {
         feature.setGeometry(fromCircle(geometry, 72));
       feature.setId(uid());
       const pending = this.pendingImage();
+      const modelo = this.modelo();
       feature.setProperties({
         ...this.drawProps(),
         kind,
@@ -633,18 +731,21 @@ export class CroquiStore {
         // Formas nascem sem rotação (a rotação delas é a da própria geometria)
         ...(kind === 'symbol' || kind === 'text' || kind === 'image' ? {} : { rotation: 0 }),
         ...(kind === 'image' && pending
-          ? { image: pending.src, imageWidth: pending.width, size: Math.min(240, pending.width) }
-          : {}),
-        // Preso ao mapa no tamanho em que foi inserido (zoom atual como referência)
-        ...(kind === 'image' || kind === 'symbol'
           ? {
-              lockScale: this.drawLock()[kind],
-              refResolution: this.map?.getView().getResolution(),
+              image: pending.src,
+              imageWidth: pending.width,
+              // Item da biblioteca: no tamanho dele (ou no que foi ajustado no painel)
+              size: modelo ? this.drawProps().size : Math.min(240, pending.width),
             }
           : {}),
+        // Preso ao mapa no tamanho em que foi inserido (zoom atual como referência)
+        ...(kind === 'image' || kind === 'symbol' ? this.travaDoNovoObjeto(kind) : {}),
       });
-      // Objetos pontuais (símbolo, texto, imagem): seleciona para editar logo em seguida
-      if (kind === 'text' || kind === 'image') {
+      // Atualiza o contador de objetos da camada na hora (o mapa roda fora da zona do Angular)
+      this.touch();
+      // Objetos pontuais (texto, imagem): seleciona para editar logo em seguida. Com um item
+      // da biblioteca a ferramenta continua ativa, para pôr vários (Esc termina)
+      if ((kind === 'text' || kind === 'image') && !modelo) {
         queueMicrotask(() => {
           this.setTool('select');
           this.selectFeature(feature);
@@ -923,6 +1024,7 @@ export class CroquiStore {
   // ---------- documento ----------
 
   newCroqui(name = 'Novo croqui'): void {
+    this.encerrarModelo();
     this.clearSelection();
     for (const layer of this.layers()) this.map?.removeLayer(layer.olLayer);
     this.layers.set([]);
@@ -988,6 +1090,7 @@ export class CroquiStore {
     }
     this.loading = true;
     try {
+      this.encerrarModelo();
       this.clearSelection();
       for (const layer of this.layers()) this.map?.removeLayer(layer.olLayer);
       const layers = data.layers.map((l) =>
@@ -1102,26 +1205,30 @@ export class CroquiStore {
     this.setDirty(dirty);
   }
 
+  /** Abre um KML/KMZ já lido como croqui (o atual é substituído). */
+  openKmlResult(result: KmlImportResult): void {
+    this.load(result.croqui);
+    this.setDirty(true);
+    if (!result.croqui.view) this.fitToFeatures();
+    if (result.exact) {
+      this.flash(`"${this.name()}" aberto.`);
+    } else {
+      const layers = result.croqui.layers.length;
+      const ignored = result.skipped
+        ? ` ${result.skipped} item(ns) sem ponto, linha ou polígono foram ignorados.`
+        : '';
+      this.flash(
+        `"${this.name()}" importado: ${result.count} objeto(s) em ${layers} camada(s).${ignored}`,
+      );
+    }
+  }
+
   /** Abre um .croqui.json, .kml ou .kmz como croqui novo (o atual é substituído). */
   async openFile(file: File): Promise<void> {
     try {
       if (await isKmlFile(file)) {
         const { readKmlFile } = await import('./export/kml-import');
-        const result = await readKmlFile(file);
-        this.load(result.croqui);
-        this.setDirty(true);
-        if (!result.croqui.view) this.fitToFeatures();
-        if (result.exact) {
-          this.flash(`"${this.name()}" aberto.`);
-        } else {
-          const layers = result.croqui.layers.length;
-          const ignored = result.skipped
-            ? ` ${result.skipped} item(ns) sem ponto, linha ou polígono foram ignorados.`
-            : '';
-          this.flash(
-            `"${this.name()}" importado: ${result.count} objeto(s) em ${layers} camada(s).${ignored}`,
-          );
-        }
+        this.openKmlResult(await readKmlFile(file));
         return;
       }
       this.load(JSON.parse(await file.text()));

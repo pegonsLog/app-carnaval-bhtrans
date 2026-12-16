@@ -4,6 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { CroquiEditorComponent, type CroquiSalvo } from '../../croquis/editor/croqui-editor';
 import type { SavedCroqui } from '../../croquis/editor/croqui.store';
 import { CroquisService } from '../../services/croquis.service';
+import { BibliotecaCroquiService } from '../../services/biblioteca-croqui.service';
 import { MAX_CROQUIS_POR_BLOCO } from '../../interfaces/croqui.interface';
 
 /** Página do editor de croquis de um bloco: /croquis/:blocoId/:croquiId ("novo" = croqui novo). */
@@ -18,6 +19,8 @@ export class CroquiEditorPageComponent implements OnInit {
   private router = inject(Router);
   private location = inject(Location);
   private croquisService = inject(CroquisService);
+  /** Biblioteca de objetos, a mesma para todos os croquis. */
+  readonly biblioteca = inject(BibliotecaCroquiService);
 
   private readonly editor = viewChild(CroquiEditorComponent);
 

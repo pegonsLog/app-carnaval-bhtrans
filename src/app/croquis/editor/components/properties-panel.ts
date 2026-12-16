@@ -1,6 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import type { IconNode } from 'lucide';
 import { CroquiStore } from '../croqui.store';
+import { BibliotecaCroqui } from '../biblioteca';
 import { IconComponent, Icons } from '../shared/icon';
 import { KIND_LABELS, type CroquiProps, type FeatureKind } from '../map/styles';
 import { StyleForm } from './style-form';
@@ -119,6 +120,16 @@ const SHORTCUTS = [
           <button type="button" class="btn btn-danger" (click)="store.deleteSelected()">
             <svg [appIcon]="icons.Trash2" class="size-4"></svg> Excluir
           </button>
+          @if (biblioteca.ativa()) {
+            <button
+              type="button"
+              class="btn col-span-2"
+              title="Guarda este objeto na biblioteca, para criar outros iguais em qualquer croqui"
+              (click)="adicionarABiblioteca()"
+            >
+              <svg [appIcon]="icons.BookPlus" class="size-4"></svg> Adicionar à biblioteca
+            </button>
+          }
         </div>
 
         <div class="callout">
@@ -136,8 +147,13 @@ const SHORTCUTS = [
           <svg [appIcon]="kindIcon(kind)" class="size-5"></svg>
         </span>
         <div class="min-w-0">
-          <p class="text-[11px] font-medium text-slate-400">Próximo desenho</p>
-          <h2 class="panel-title">{{ newLabel(kind) }}</h2>
+          @if (store.modelo(); as modelo) {
+            <p class="text-[11px] font-medium text-slate-400">Da biblioteca</p>
+            <h2 class="panel-title truncate" [title]="modelo.nome">{{ modelo.nome }}</h2>
+          } @else {
+            <p class="text-[11px] font-medium text-slate-400">Próximo desenho</p>
+            <h2 class="panel-title">{{ newLabel(kind) }}</h2>
+          }
         </div>
       </div>
       <div class="mt-5">
@@ -151,7 +167,14 @@ const SHORTCUTS = [
       </div>
       <div class="callout mt-4">
         <svg [appIcon]="icons.Info" class="mt-0.5 size-3.5 shrink-0 text-slate-400"></svg>
-        <p>Este estilo vale para os próximos objetos desenhados.</p>
+        @if (store.modelo()) {
+          <p>
+            Os objetos saem com o nome e o estilo do item da biblioteca. Ajustes aqui valem só
+            enquanto ele estiver em uso. <kbd>Esc</kbd> termina.
+          </p>
+        } @else {
+          <p>Este estilo vale para os próximos objetos desenhados.</p>
+        }
       </div>
     } @else {
       <div class="flex flex-col items-center px-2 pt-6 text-center">
@@ -187,6 +210,7 @@ const SHORTCUTS = [
 })
 export class PropertiesPanel {
   protected readonly store = inject(CroquiStore);
+  protected readonly biblioteca = inject(BibliotecaCroqui);
   protected readonly icons = Icons;
   protected readonly shortcuts = SHORTCUTS;
   protected readonly drawKind = computed<FeatureKind | null>(() => {
@@ -211,5 +235,24 @@ export class PropertiesPanel {
 
   protected newLabel(kind: FeatureKind): string {
     return `${FEMININE.has(kind) ? 'Nova' : 'Novo'} ${KIND_LABELS[kind].toLowerCase()}`;
+  }
+
+  /** Pede o nome e guarda o objeto selecionado na biblioteca. */
+  protected adicionarABiblioteca(): void {
+    const item = this.store.itemDoSelecionado();
+    if (!item) {
+      this.store.flash('Este objeto não pode ir para a biblioteca.');
+      return;
+    }
+    this.biblioteca.pedirNome({
+      titulo: 'Adicionar à biblioteca',
+      texto: 'O objeto vira um item da biblioteca, com o mesmo estilo, para usar em qualquer croqui.',
+      nome: this.biblioteca.nomeLivre(item.nome),
+      confirmar: 'Adicionar',
+      acao: async (nome) => {
+        await this.biblioteca.adicionar({ ...item, nome });
+        this.store.flash(`"${nome}" foi para a biblioteca.`);
+      },
+    });
   }
 }

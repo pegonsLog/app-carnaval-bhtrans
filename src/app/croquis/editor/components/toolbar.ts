@@ -117,9 +117,11 @@ export class Toolbar {
 
   pick(tool: Tool): void {
     if (tool === 'image') {
+      // O item da biblioteca em uso só é encerrado quando a imagem for escolhida
       this.fileInput().nativeElement.click();
       return;
     }
+    this.store.encerrarModelo();
     this.store.setTool(tool);
   }
 
@@ -128,7 +130,9 @@ export class Toolbar {
     input.value = '';
     if (!file) return;
     try {
-      this.store.pendingImage.set(await readImage(file));
+      const imagem = await readImage(file);
+      this.store.encerrarModelo();
+      this.store.pendingImage.set(imagem);
       this.store.setTool('image');
     } catch {
       this.store.flash('Não foi possível ler a imagem.');

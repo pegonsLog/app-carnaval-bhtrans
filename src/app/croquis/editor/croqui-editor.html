@@ -170,6 +170,11 @@
         </h2>
         <app-toolbar />
       </section>
+      @if (biblioteca.ativa()) {
+        <section class="p-4">
+          <app-biblioteca-panel />
+        </section>
+      }
       <section class="p-4">
         <app-layers-panel />
       </section>
@@ -383,6 +388,16 @@
             </p>
           </div>
         </div>
+        @if (imp.icones.length) {
+          <div class="callout mt-4 bg-emerald-50/70 text-emerald-950/70">
+            <svg [appIcon]="icons.Library" class="mt-px size-3.5 shrink-0 text-emerald-600"></svg>
+            <p>
+              A pasta <strong class="font-semibold">ICONES</strong> ({{ imp.icones.length }}
+              objeto(s)) não vira croqui: ela vai para a biblioteca de objetos, que serve para
+              todos os croquis. Os itens com o mesmo nome são atualizados.
+            </p>
+          </div>
+        }
 
         <ul class="scroll-thin mt-5 -mx-1 flex-1 space-y-1 overflow-y-auto px-1">
           @for (item of imp.itens; track $index) {

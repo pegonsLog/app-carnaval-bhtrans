@@ -22,6 +22,7 @@ import {
   Info,
   LandPlot,
   Layers,
+  Library,
   Link,
   LoaderCircle,
   Lock,
@@ -46,6 +47,7 @@ import {
   TriangleAlert,
   Type,
   X,
+  BookPlus,
   type IconNode,
 } from 'lucide';
 
@@ -72,6 +74,7 @@ export const Icons = {
   Info,
   LandPlot,
   Layers,
+  Library,
   Link,
   LoaderCircle,
   Lock,
@@ -96,6 +99,7 @@ export const Icons = {
   TriangleAlert,
   Type,
   X,
+  BookPlus,
 } satisfies Record<string, IconNode>;
 
 /** Ícone Lucide renderizado dentro de um <svg>: <svg [appIcon]="icons.Eye" class="size-4"></svg> */

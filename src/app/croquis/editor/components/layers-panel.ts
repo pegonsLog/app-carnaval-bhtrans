@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { CroquiStore } from '../croqui.store';
+import { CroquiStore, type UserLayer } from '../croqui.store';
+import { BibliotecaCroqui, ehCamadaDeIcones } from '../biblioteca';
 import { IconComponent, Icons } from '../shared/icon';
 import { AutoFocus } from '../shared/auto-focus';
 import { rangeFill } from '../shared/range-fill';
@@ -119,6 +120,32 @@ import { rangeFill } from '../shared/range-fill';
       }
     </ul>
 
+    <!-- Camada ICONES (pasta do My Maps): os objetos dela vão para a biblioteca -->
+    @for (layer of camadasDeIcones(); track layer.id) {
+      <div class="callout mt-3 bg-emerald-50/70 text-emerald-950/70">
+        <svg [appIcon]="icons.Library" class="mt-px size-3.5 shrink-0 text-emerald-600"></svg>
+        <div class="min-w-0">
+          <p>
+            A camada <strong class="font-semibold">{{ layer.name }}</strong> tem os
+            {{ count(layer.id) }} objetos usados nos croquis. Na biblioteca, eles servem para
+            todos os croquis.
+          </p>
+          <button
+            type="button"
+            class="btn btn-sm mt-2"
+            [disabled]="movendo()"
+            (click)="moverParaBiblioteca(layer)"
+          >
+            @if (movendo()) {
+              <svg [appIcon]="icons.LoaderCircle" class="size-3.5 animate-spin"></svg> Movendo...
+            } @else {
+              <svg [appIcon]="icons.Library" class="size-3.5"></svg> Mover para a biblioteca
+            }
+          </button>
+        </div>
+      </div>
+    }
+
     @if (store.activeLayer(); as layer) {
       <label class="field mt-4 px-1">
         <span class="field-label">
@@ -141,9 +168,18 @@ import { rangeFill } from '../shared/range-fill';
 })
 export class LayersPanel {
   protected readonly store = inject(CroquiStore);
+  private readonly biblioteca = inject(BibliotecaCroqui);
   protected readonly icons = Icons;
   protected readonly editingId = signal<string | null>(null);
   protected readonly fill = rangeFill;
+  protected readonly movendo = signal(false);
+
+  /** Camadas ICONES do croqui (só com a biblioteca ligada). */
+  protected readonly camadasDeIcones = computed(() =>
+    this.biblioteca.ativa()
+      ? this.store.layers().filter((l) => ehCamadaDeIcones(l.name, this.store.name()))
+      : [],
+  );
 
   /** Lista de cima para baixo (a camada de cima é desenhada por último). */
   protected readonly ordered = computed(() => [...this.store.layers()].reverse());
@@ -175,6 +211,35 @@ export class LayersPanel {
     const total = this.count(id);
     if (total === 0 || confirm(`Excluir a camada "${name}" e os ${total} objetos dela?`)) {
       this.store.removeLayer(id);
+    }
+  }
+
+  /** Leva os objetos da camada para a biblioteca e tira a camada do croqui. */
+  protected async moverParaBiblioteca(layer: UserLayer): Promise<void> {
+    if (this.movendo()) return;
+    const itens = this.store.itensDaCamada(layer.id);
+    if (!itens.length) {
+      this.store.flash(`A camada "${layer.name}" não tem objetos para a biblioteca.`);
+      return;
+    }
+    const pergunta =
+      `Mover os ${itens.length} objetos da camada "${layer.name}" para a biblioteca?\n\n` +
+      'Os objetos com o mesmo nome de um item da biblioteca atualizam esse item. ' +
+      'A camada sai deste croqui: salve o croqui para gravar a mudança.';
+    if (!confirm(pergunta)) return;
+    this.movendo.set(true);
+    try {
+      const { novos, atualizados } = await this.biblioteca.incorporar(itens);
+      this.store.removeLayer(layer.id);
+      this.store.flash(
+        `Biblioteca: ${novos} item(ns) novo(s) e ${atualizados} atualizado(s). ` +
+          `Salve o croqui para tirar a camada ${layer.name} de vez.`,
+      );
+    } catch (e) {
+      console.error('Erro ao mover a camada para a biblioteca:', e);
+      this.store.flash('Não foi possível gravar na biblioteca. A camada continua no croqui.');
+    } finally {
+      this.movendo.set(false);
     }
   }
 }

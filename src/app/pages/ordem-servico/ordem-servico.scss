@@ -1,0 +1,190 @@
+// Estilos próprios da Ordem de Serviço. O resto do layout (páginas A4, cabeçalho, seções,
+// tabelas, impressão e telas pequenas) vem de documento-bloco.scss, carregado antes deste.
+
+.os-page {
+  padding: 15mm;
+}
+
+.os-logo {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 6mm;
+
+  img {
+    width: 100%;
+    max-width: 90mm;
+    max-height: 20mm;
+    height: auto;
+    object-fit: contain;
+  }
+}
+
+.os-numero {
+  margin: -5mm 0 5mm;
+  text-align: right;
+  font-size: 11pt;
+  font-weight: bold;
+  color: var(--primary-ink);
+}
+
+.os-texto {
+  margin: 0;
+  padding: 0 3mm;
+  font-size: 10pt;
+  color: var(--gray-800);
+}
+
+// A tabela de endereços pode ser longa: a seção quebra entre páginas (as linhas, não)
+.doc-section.os-sinalizacao {
+  page-break-inside: auto;
+  break-inside: auto;
+}
+
+// Na impressão, o título da seção não fica sozinho no fim da página
+.os-page .section-title {
+  page-break-after: avoid;
+  break-after: avoid;
+}
+
+.tabela-os {
+  margin-bottom: 5mm;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+
+  .titulo-tabela {
+    text-align: center;
+    background: var(--gray-200);
+    letter-spacing: 0.5px;
+  }
+
+  // Cada item da sinalização é um bloco próprio (não precisa do pre-line do documento)
+  td {
+    white-space: normal;
+  }
+}
+
+// A tabela de totais é curta: na impressão, vai inteira para a página seguinte se não couber
+.tabela-totais {
+  page-break-inside: avoid;
+  break-inside: avoid;
+
+  th:last-child,
+  td:last-child {
+    width: 30%;
+  }
+}
+
+.tabela-enderecos {
+  th:first-child,
+  td:first-child {
+    width: 60%;
+  }
+}
+
+.os-anexos {
+  margin: 6mm 0 0;
+  font-size: 10pt;
+  font-weight: bold;
+  color: var(--primary-ink);
+}
+
+// Campo do número da OS (só na tela)
+.painel-numero-os {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 210mm;
+  padding: 1rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xs);
+  font-family: var(--font-sans);
+
+  label {
+    font-weight: 600;
+    color: var(--gray-800);
+  }
+
+  input {
+    width: 6rem;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--gray-300);
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 1rem;
+    text-align: center;
+    letter-spacing: 0.1em;
+
+    &:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+  }
+}
+
+.btn-salvar-numero {
+  padding: 0.55rem 1.25rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--primary);
+  color: white;
+  font-family: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+
+  &:hover:not(:disabled) {
+    background: var(--primary-hover);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.status-numero {
+  font-size: 0.9rem;
+  color: var(--success-strong);
+
+  &.erro {
+    color: var(--danger);
+  }
+}
+
+// Mesmos recuos das outras páginas do documento em telas menores
+@media screen and (max-width: 900px) {
+  .os-page {
+    padding: 10mm;
+  }
+}
+
+@media (max-width: 768px) {
+  .os-page {
+    padding: 1rem;
+  }
+
+  .os-numero {
+    margin-top: 0;
+  }
+
+  .tabela-os {
+    font-size: 9pt;
+  }
+}
+
+@media (max-width: 480px) {
+  .os-page {
+    padding: 0.75rem;
+  }
+
+  .painel-numero-os {
+    padding: 0.75rem 1rem;
+  }
+}

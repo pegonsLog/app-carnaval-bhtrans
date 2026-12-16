@@ -516,6 +516,11 @@ export class BlocosListComponent implements OnInit {
     this.router.navigate(['/croquis', bloco.id]);
   }
 
+  onAcaoOrdemServico(bloco: any) {
+    this.blocoParaAcoes = null;
+    this.router.navigate(['/ordem-servico', bloco.id]);
+  }
+
   onAcaoGerenciarDesvios(bloco: any) {
     this.blocoAcoesAtivo = bloco;
     this.blocoParaAcoes = null;

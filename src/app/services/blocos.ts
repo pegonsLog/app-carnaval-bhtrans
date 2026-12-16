@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Firestore, collection, addDoc, getDocs, query, where, updateDoc, doc, deleteDoc, getDoc } from '@angular/fire/firestore';
+import { Firestore, collection, addDoc, getDocs, query, where, updateDoc, doc, deleteDoc, getDoc, deleteField } from '@angular/fire/firestore';
 import { Blocos } from '../interfaces/blocos.interface';
 
 @Injectable({
@@ -315,6 +315,13 @@ export class BlocosService {
 
     this.invalidarCache();
     return total;
+  }
+
+  /** Grava o número da Ordem de Serviço do bloco (campo `numeroOS`); vazio apaga o campo. */
+  async salvarNumeroOS(id: string, numeroOS: string): Promise<void> {
+    const docRef = doc(this.firestore, this.collectionName, id);
+    await updateDoc(docRef, { numeroOS: numeroOS || deleteField() });
+    this.invalidarCache();
   }
 
   // Exclui um bloco pelo ID

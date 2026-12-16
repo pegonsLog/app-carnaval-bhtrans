@@ -49,6 +49,12 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/documento-bloco/documento-bloco').then(m => m.DocumentoBlocoComponent)
     },
     {
+        // Ordem de Serviço de sinalização do bloco (modelo do RPA do Carnaval 2027)
+        path: 'ordem-servico/:id',
+        loadComponent: () => import('./pages/ordem-servico/ordem-servico').then(m => m.OrdemServicoComponent),
+        canActivate: [authGuard]
+    },
+    {
         path: 'usuarios',
         loadComponent: () => import('./pages/usuarios/usuarios-list/usuarios-list').then(m => m.UsuariosListComponent),
         canActivate: [authGuard]

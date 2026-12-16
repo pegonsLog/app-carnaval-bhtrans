@@ -52,6 +52,10 @@
         <span class="acao-icone"><ng-icon name="heroDocumentDuplicate"></ng-icon></span>
         <span>DOT</span>
       </button>
+      <button class="acao-btn os" (click)="onOrdemServico()" title="Ordem de Serviço de sinalização">
+        <span class="acao-icone"><ng-icon name="heroClipboardDocumentList"></ng-icon></span>
+        <span>OS</span>
+      </button>
     </div>
 
     <ng-container *ngIf="authService.podeEditar">

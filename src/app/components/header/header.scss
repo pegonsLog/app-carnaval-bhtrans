@@ -270,3 +270,10 @@
     }
   }
 }
+
+// O menu do app não sai na impressão dos documentos (DOT e Ordem de Serviço)
+@media print {
+  :host {
+    display: none !important;
+  }
+}

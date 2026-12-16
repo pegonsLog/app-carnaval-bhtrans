@@ -15,7 +15,8 @@ import {
   heroNoSymbol,
   heroSquare3Stack3d,
   heroExclamationTriangle,
-  heroPencilSquare
+  heroPencilSquare,
+  heroClipboardDocumentList
 } from '@ng-icons/heroicons/outline';
 import { AuthService } from '../../services/auth.service';
 
@@ -36,7 +37,8 @@ import { AuthService } from '../../services/auth.service';
     heroNoSymbol,
     heroSquare3Stack3d,
     heroExclamationTriangle,
-    heroPencilSquare
+    heroPencilSquare,
+    heroClipboardDocumentList
   })],
   templateUrl: './bloco-acoes-modal.html',
   styleUrl: './bloco-acoes-modal.scss'
@@ -50,6 +52,7 @@ export class BlocoAcoesModalComponent {
   @Output() visualizarPercurso = new EventEmitter<any>();
   @Output() documentoMymaps = new EventEmitter<any>();
   @Output() documentoCompleto = new EventEmitter<any>();
+  @Output() ordemServico = new EventEmitter<any>();
   @Output() removerArquivo = new EventEmitter<any>();
   @Output() removerMapa = new EventEmitter<any>();
   @Output() gerenciarAgentes = new EventEmitter<any>();
@@ -105,6 +108,9 @@ export class BlocoAcoesModalComponent {
 
   onDocumentoCompleto() {
     this.documentoCompleto.emit(this.bloco);
+  }
+  onOrdemServico() {
+    this.ordemServico.emit(this.bloco);
   }
 
   onRemoverArquivo() {

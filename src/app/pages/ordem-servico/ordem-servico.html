@@ -1,0 +1,186 @@
+<div class="documento-container">
+  <!-- Header com ações (não imprime) -->
+  <div class="header-actions no-print">
+    <button class="btn-voltar" (click)="voltar()">
+      <ng-icon name="heroArrowLeft"></ng-icon>
+      <span class="btn-text">Voltar</span>
+    </button>
+    <h1>Ordem de Serviço</h1>
+    <div class="header-buttons">
+      <button class="btn-imprimir" (click)="imprimir()" [disabled]="isLoading">
+        <ng-icon name="heroPrinter"></ng-icon>
+        <span class="btn-text">Imprimir</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-state" *ngIf="isLoading">
+    <div class="spinner"></div>
+    <p>Carregando ordem de serviço...</p>
+  </div>
+
+  <!-- Erro -->
+  <div class="error-state" *ngIf="errorMessage && !isLoading">
+    <p>{{ errorMessage }}</p>
+    <button class="btn-voltar" (click)="voltar()">Voltar para lista</button>
+  </div>
+
+  <div class="documento-wrapper" *ngIf="!isLoading && !errorMessage && bloco">
+
+    <!-- Número da OS: administrador e operador digitam e gravam no bloco (não imprime) -->
+    <div class="painel-numero-os no-print" *ngIf="podeEditarNumero">
+      <label for="numero-os">Número da OS</label>
+      <input id="numero-os" #campoNumero type="text" inputmode="numeric" maxlength="4" autocomplete="off"
+        placeholder="000" [value]="numeroDigitado" (input)="aoDigitarNumero(campoNumero)"
+        (keydown.enter)="salvarNumeroOS()" />
+      <button type="button" class="btn-salvar-numero" (click)="salvarNumeroOS()"
+        [disabled]="salvandoNumero || !numeroAlterado">
+        {{ salvandoNumero ? 'Salvando...' : 'Salvar' }}
+      </button>
+      <span class="status-numero" [class.erro]="erroNumero" *ngIf="mensagemNumero">{{ mensagemNumero }}</span>
+    </div>
+
+    <!-- Aviso se não encontrou capa (a sigla da gerência vem dela) -->
+    <div class="aviso-sem-capa no-print" *ngIf="!capa">
+      <p>⚠️ Nenhuma capa encontrada para a regional "{{ bloco.regional }}": a OS sai sem a sigla da gerência.</p>
+    </div>
+
+    <!-- PÁGINA: ORDEM DE SERVIÇO -->
+    <div class="a4-page os-page">
+      <div class="os-logo">
+        <img src="assets/logomarcas/logomarcas.png" alt="BHTRANS e Prefeitura de Belo Horizonte" />
+      </div>
+
+      <div class="doc-header">
+        <div class="header-text">
+          <h1>OS - ORDEM DE SERVIÇO DE SINALIZAÇÃO/CARNAVAL {{ ano }}</h1>
+        </div>
+      </div>
+
+      <p class="os-numero">OS: {{ numeroNoDocumento }}{{ sigla ? '/' + sigla : '' }}</p>
+
+      <!-- Dados do evento -->
+      <section class="doc-section">
+        <h3 class="section-title">DADOS DO EVENTO</h3>
+        <div class="info-grid">
+          <div class="info-item full">
+            <span class="label">Bloco:</span>
+            <span class="value">{{ bloco.nomeDoBloco || '-' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="label">Regional:</span>
+            <span class="value">{{ bloco.regional || '-' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="label">Dia:</span>
+            <span class="value">{{ dataDoDesfile }}</span>
+          </div>
+          <div class="info-item">
+            <span class="label">Bairro:</span>
+            <span class="value">{{ bloco.bairroDeConcentracao || '-' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="label">Público Declarado:</span>
+            <span class="value">{{ formatNumber(bloco.publicoDeclarado) }}</span>
+          </div>
+          <div class="info-item">
+            <span class="label">Horário Concentração:</span>
+            <span class="value">{{ bloco.horarioDeconcentracao || '-' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="label">Horário Desfile:</span>
+            <span class="value">{{ bloco.inicioDoDesfile || '-' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="label">Horário Encerramento:</span>
+            <span class="value">{{ bloco.horarioEncerramento || '-' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="label">Horário Dispersão:</span>
+            <span class="value">{{ bloco.horarioDispersao || '-' }}</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Concentração -->
+      <section class="doc-section">
+        <h3 class="section-title">CONCENTRAÇÃO</h3>
+        <p class="os-texto">{{ bloco.enderecoDeConcentracao || '-' }}</p>
+      </section>
+
+      <!-- Reservas de área: implantação na véspera do desfile -->
+      <section class="doc-section">
+        <h3 class="section-title">RESERVAS DE ÁREA</h3>
+        <p class="os-texto" *ngIf="temReservas">
+          A implantação da reserva de área deve ser realizada
+          {{ dataImplantacao ? 'dia ' + dataImplantacao : 'na véspera do desfile' }} a partir das {{ horarioImplantacao }}.
+        </p>
+        <p class="sem-dados" *ngIf="!temReservas">Nenhuma reserva de área cadastrada.</p>
+      </section>
+
+      <!-- Sinalização: totais e endereços das reservas de área e dos fechamentos -->
+      <section class="doc-section os-sinalizacao">
+        <h3 class="section-title">SINALIZAÇÃO NECESSÁRIA</h3>
+        <ng-container *ngIf="linhas.length > 0; else semSinalizacao">
+          <table class="tabela-quantitativos tabela-os tabela-totais" *ngIf="totais.length > 0">
+            <thead>
+              <tr>
+                <th class="titulo-tabela" colspan="2">TOTAL DE SINALIZAÇÃO A SER EMPENHADA NO EVENTO</th>
+              </tr>
+              <tr>
+                <th>Item</th>
+                <th class="centro">Quantidade</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let total of totais">
+                <td>{{ total.item }}</td>
+                <td class="centro">{{ total.quantidade }}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <table class="tabela-quantitativos tabela-os tabela-enderecos">
+            <thead>
+              <tr>
+                <th class="titulo-tabela" colspan="2">RESERVA DE ÁREA / FECHAMENTOS</th>
+              </tr>
+              <tr>
+                <th>Endereço</th>
+                <th>Sinalização</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let linha of linhas">
+                <td>{{ linha.local }}</td>
+                <td>
+                  <div *ngFor="let item of linha.itens">{{ item }}</div>
+                  <ng-container *ngIf="linha.itens.length === 0">-</ng-container>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </ng-container>
+        <ng-template #semSinalizacao>
+          <p class="sem-dados">Nenhuma reserva de área ou fechamento cadastrado.</p>
+        </ng-template>
+      </section>
+
+      <p class="os-anexos" *ngIf="mapas.length > 0">CROQUIS ANEXOS</p>
+    </div>
+
+    <!-- PÁGINAS: MAPAS DAS RESERVAS DE ÁREA E DOS FECHAMENTOS (um croqui por página) -->
+    <div class="a4-page croqui-page" *ngFor="let mapa of mapas">
+      <div class="doc-header">
+        <div class="header-text">
+          <h1>{{ mapa.titulo }}</h1>
+          <p class="subtitle">{{ bloco.nomeDoBloco }}</p>
+        </div>
+      </div>
+      <div class="croqui-imagem">
+        <img [src]="croquisService.urlImagem(mapa.croqui)" [alt]="mapa.croqui.nome" />
+      </div>
+    </div>
+  </div>
+</div>

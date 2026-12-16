@@ -19,6 +19,14 @@
         <ng-icon name="heroDocumentText"></ng-icon>
         <span>Ver Documento</span>
       </button>
+      <button class="btn-documento" (click)="abrirOrdemServico()" title="Abrir a ordem de serviço do bloco">
+        <ng-icon name="heroClipboardDocumentList"></ng-icon>
+        <span>Ver OS</span>
+      </button>
+      <button class="btn-documento" (click)="abrirAcoes()" title="Voltar à lista de blocos com o modal de Ações deste bloco aberto">
+        <ng-icon name="heroCog6Tooth"></ng-icon>
+        <span>Ações</span>
+      </button>
       <button class="btn-novo" (click)="novo()" [disabled]="!podeCriar"
         [title]="podeCriar ? 'Criar um croqui para este bloco' : 'Limite de ' + limite + ' croquis por bloco'">
         <ng-icon name="heroPlus"></ng-icon>

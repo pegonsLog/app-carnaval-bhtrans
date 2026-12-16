@@ -2,7 +2,7 @@ import { Component, OnInit, NgZone } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { heroArrowLeft, heroPrinter } from '@ng-icons/heroicons/outline';
+import { heroArrowLeft, heroPrinter, heroMap, heroCog6Tooth } from '@ng-icons/heroicons/outline';
 import { BlocosService } from '../../services/blocos';
 import { CapasService } from '../../services/capas';
 import { AuthService } from '../../services/auth.service';
@@ -31,7 +31,7 @@ import {
 @Component({
   selector: 'app-ordem-servico',
   imports: [CommonModule, NgIcon],
-  viewProviders: [provideIcons({ heroArrowLeft, heroPrinter })],
+  viewProviders: [provideIcons({ heroArrowLeft, heroPrinter, heroMap, heroCog6Tooth })],
   templateUrl: './ordem-servico.html',
   // Usa os estilos do documento do bloco; o arquivo próprio só tem o que é da OS
   styleUrls: ['../documento-bloco/documento-bloco.scss', './ordem-servico.scss']
@@ -228,6 +228,25 @@ export class OrdemServicoComponent implements OnInit {
     } else {
       this.router.navigate(['/']);
     }
+  }
+
+  /** Botão "Croquis": só administradores (a tela de croquis exige esse perfil). */
+  get podeAbrirCroquis(): boolean {
+    return this.authService.isAdmin && !!this.bloco?.id;
+  }
+
+  abrirCroquis() {
+    if (this.bloco?.id) this.router.navigate(['/croquis', this.bloco.id]);
+  }
+
+  /** Lista de blocos filtrada por este bloco, com o modal de Ações aberto. */
+  abrirAcoes() {
+    if (!this.bloco?.id) return;
+    const nome = (this.bloco.nomeDoBloco || '').trim();
+    this.router.navigate(['/admin'], {
+      queryParams: { abrirAcoes: this.bloco.id },
+      ...(nome ? { state: { filtroNome: nome } } : {}),
+    });
   }
 
   imprimir() {

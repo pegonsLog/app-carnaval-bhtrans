@@ -1,7 +1,7 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { heroArrowLeft, heroPlus, heroPencilSquare, heroTrash, heroMap, heroDocumentDuplicate, heroDocumentText } from '@ng-icons/heroicons/outline';
+import { heroArrowLeft, heroPlus, heroPencilSquare, heroTrash, heroMap, heroDocumentDuplicate, heroDocumentText, heroClipboardDocumentList, heroCog6Tooth } from '@ng-icons/heroicons/outline';
 import { ConfirmModalComponent } from '../../components/confirm-modal/confirm-modal';
 import { CroquisService } from '../../services/croquis.service';
 import { Croqui, MAX_CROQUIS_POR_BLOCO } from '../../interfaces/croqui.interface';
@@ -10,7 +10,7 @@ import { Croqui, MAX_CROQUIS_POR_BLOCO } from '../../interfaces/croqui.interface
 @Component({
   selector: 'app-croquis-bloco',
   imports: [NgIcon, ConfirmModalComponent],
-  viewProviders: [provideIcons({ heroArrowLeft, heroPlus, heroPencilSquare, heroTrash, heroMap, heroDocumentDuplicate, heroDocumentText })],
+  viewProviders: [provideIcons({ heroArrowLeft, heroPlus, heroPencilSquare, heroTrash, heroMap, heroDocumentDuplicate, heroDocumentText, heroClipboardDocumentList, heroCog6Tooth })],
   templateUrl: './croquis-bloco.html',
   styleUrl: './croquis-bloco.scss',
 })
@@ -133,6 +133,19 @@ export class CroquisBlocoComponent implements OnInit {
     this.router.navigate(['/documento', this.blocoId], { state: { returnUrl: url } });
   }
 
+  /** Abre a ordem de serviço do bloco; o "Voltar" dela retorna para esta tela. */
+  abrirOrdemServico(): void {
+    const url = `/croquis/${this.blocoId}`;
+    this.router.navigate(['/ordem-servico', this.blocoId], { state: { returnUrl: url } });
+  }
+  /** Vai para a lista de blocos, filtrada por este bloco, com o modal de Ações aberto. */
+  abrirAcoes(): void {
+    const nome = (this.bloco()?.nomeDoBloco || '').trim();
+    this.router.navigate(['/admin'], {
+      queryParams: { abrirAcoes: this.blocoId },
+      ...(nome ? { state: { filtroNome: nome } } : {}),
+    });
+  }
   /** Volta para a lista de blocos já filtrada pelo nome deste bloco. */
   voltar(): void {
     const nome = (this.bloco()?.nomeDoBloco || '').trim();

@@ -4,12 +4,7 @@ import { jsPDF } from 'jspdf';
 import { Capa } from '../interfaces/capa.interface';
 import { CapasService } from './capas';
 import { CroquisService, ImagemCroqui } from './croquis.service';
-import {
-  ORDEM_QUANTITATIVOS,
-  TIPOS_QUANTITATIVO,
-  lerQuantitativos,
-  totalQuantitativos,
-} from '../interfaces/quantitativos.interface';
+import { montarTabelasQuantitativos } from '../interfaces/quantitativos.interface';
 
 @Injectable({
     providedIn: 'root',
@@ -420,12 +415,10 @@ export class PdfExportService {
         }
     }
 
-    /** Tabelas de quantitativos, numa página nova (só os tipos com itens). */
+    /** Tabelas de quantitativos, numa página nova (só os tipos com lançamentos). */
     private criarQuantitativos(doc: jsPDF, bloco: any): void {
-        const grupos = ORDEM_QUANTITATIVOS
-            .map((campo) => ({ tipo: TIPOS_QUANTITATIVO[campo], itens: lerQuantitativos(bloco, campo) }))
-            .filter((g) => g.itens.length > 0);
-        if (!grupos.length) return;
+        const tabelas = montarTabelasQuantitativos(bloco);
+        if (!tabelas.length) return;
 
         doc.addPage();
         let y = this.MARGIN + 5;
@@ -435,43 +428,41 @@ export class PdfExportService {
         doc.text('QUANTITATIVOS OPERACIONAIS', this.PAGE_WIDTH / 2, y, { align: 'center' });
         y += 10;
 
-        // Colunas: #, Local, Qtd., Descrição/Função (mm)
-        const x = [this.MARGIN, this.MARGIN + 8, this.MARGIN + 86, this.MARGIN + 102];
-        const larguras = [8, 78, 16, this.CONTENT_WIDTH - 102];
-        const linhaTabela = (valores: string[], negrito: boolean, fundo?: [number, number, number]) => {
-            doc.setFont('helvetica', negrito ? 'bold' : 'normal');
-            doc.setFontSize(9);
-            const quebras = valores.map((v, i) => doc.splitTextToSize(v, larguras[i] - 3) as string[]);
-            const altura = Math.max(...quebras.map((q) => q.length)) * 4.2 + 2.5;
-            if (y + altura > this.PAGE_HEIGHT - this.MARGIN) {
-                doc.addPage();
-                y = this.MARGIN;
-            }
-            if (fundo) {
-                doc.setFillColor(...fundo);
-                doc.rect(this.MARGIN, y, this.CONTENT_WIDTH, altura, 'F');
-            }
-            doc.setDrawColor(203, 213, 225);
-            doc.setLineWidth(0.2);
-            doc.setTextColor(0, 0, 0);
-            quebras.forEach((q, i) => {
-                doc.rect(x[i], y, larguras[i], altura);
-                const centro = i === 0 || i === 2;
-                doc.text(q, centro ? x[i] + larguras[i] / 2 : x[i] + 1.5, y + 4.5, centro ? { align: 'center' } : undefined);
-            });
-            y += altura;
-        };
+        for (const tabela of tabelas) {
+            const larguras = tabela.colunas.map((c) => c.largura * this.CONTENT_WIDTH);
+            const x = larguras.map((_, i) => this.MARGIN + larguras.slice(0, i).reduce((a, b) => a + b, 0));
+            const linhaTabela = (valores: string[], negrito: boolean, fundo?: [number, number, number]) => {
+                doc.setFont('helvetica', negrito ? 'bold' : 'normal');
+                doc.setFontSize(9);
+                const quebras = valores.map((v, i) => doc.splitTextToSize(v, larguras[i] - 3) as string[]);
+                const altura = Math.max(...quebras.map((q) => q.length)) * 4.2 + 2.5;
+                if (y + altura > this.PAGE_HEIGHT - this.MARGIN) {
+                    doc.addPage();
+                    y = this.MARGIN;
+                }
+                if (fundo) {
+                    doc.setFillColor(...fundo);
+                    doc.rect(this.MARGIN, y, this.CONTENT_WIDTH, altura, 'F');
+                }
+                doc.setDrawColor(203, 213, 225);
+                doc.setLineWidth(0.2);
+                doc.setTextColor(0, 0, 0);
+                quebras.forEach((q, i) => {
+                    doc.rect(x[i], y, larguras[i], altura);
+                    const centro = tabela.colunas[i].centro;
+                    doc.text(q, centro ? x[i] + larguras[i] / 2 : x[i] + 1.5, y + 4.5, centro ? { align: 'center' } : undefined);
+                });
+                y += altura;
+            };
 
-        for (const { tipo, itens } of grupos) {
             if (y > this.PAGE_HEIGHT - this.MARGIN - 30) {
                 doc.addPage();
                 y = this.MARGIN + 5;
             }
-            y = this.criarSecao(doc, tipo.titulo.toUpperCase(), y + 4);
-            linhaTabela(['#', 'Local', 'Qtd.', tipo.rotuloDescricao], true, [240, 244, 248]);
-            itens.forEach((item, i) =>
-                linhaTabela([String(i + 1), item.local, String(item.quantidade), item.descricao || '-'], false));
-            linhaTabela(['', 'Total', String(totalQuantitativos(itens)), ''], true, [248, 250, 252]);
+            y = this.criarSecao(doc, tabela.titulo.toUpperCase(), y + 4);
+            linhaTabela(tabela.colunas.map((c) => c.titulo), true, [240, 244, 248]);
+            tabela.linhas.forEach((linha) => linhaTabela(linha, false));
+            if (tabela.rodape) linhaTabela(tabela.rodape, true, [248, 250, 252]);
             y += 6;
         }
     }

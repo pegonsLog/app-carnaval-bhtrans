@@ -25,7 +25,7 @@ import { CrudSinalizacaoComponent } from '../crud-sinalizacao/crud-sinalizacao';
 import { MapaModalComponent } from '../mapa-modal/mapa-modal';
 
 import { Desvios } from '../../interfaces/desvios.interface';
-import { Quantitativo } from '../../interfaces/quantitativos.interface';
+import { Agente, Quantitativo, ReservaArea } from '../../interfaces/quantitativos.interface';
 import { Sinalizacao } from '../../interfaces/sinalizacao.interface';
 
 @Component({
@@ -576,7 +576,7 @@ export class BlocosListComponent implements OnInit {
     this.voltarParaModalAcoes();
   }
 
-  async salvarAgentes(agentes: Quantitativo[]) {
+  async salvarAgentes(agentes: Agente[]) {
     if (await this.salvarDadosBloco(this.blocoParaCrudAgentes, { agentes })) this.ngZone.run(() => this.fecharCrudAgentes());
   }
 
@@ -588,11 +588,11 @@ export class BlocosListComponent implements OnInit {
     if (await this.salvarDadosBloco(this.blocoParaCrudFaixasTecido, { faixasTecido })) this.ngZone.run(() => this.fecharCrudFaixasTecido());
   }
 
-  async salvarFechamentos(fechamentos: Quantitativo[]) {
+  async salvarFechamentos(fechamentos: ReservaArea[]) {
     if (await this.salvarDadosBloco(this.blocoParaCrudFechamentos, { fechamentos })) this.ngZone.run(() => this.fecharCrudFechamentos());
   }
 
-  async salvarReservasArea(reservasArea: Quantitativo[]) {
+  async salvarReservasArea(reservasArea: ReservaArea[]) {
     if (await this.salvarDadosBloco(this.blocoParaCrudReservasArea, { reservasArea })) this.ngZone.run(() => this.fecharCrudReservasArea());
   }
 

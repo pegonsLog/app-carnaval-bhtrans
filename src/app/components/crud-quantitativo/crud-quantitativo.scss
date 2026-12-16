@@ -360,3 +360,55 @@ button:disabled {
   opacity: 0.55;
   cursor: not-allowed;
 }
+
+// Reservas de área: várias linhas de quantidade + item para o mesmo local
+.itens-reserva {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.item-reserva {
+  display: grid;
+  grid-template-columns: 90px 1fr 38px;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.btn-remover-item {
+  display: grid;
+  place-items: center;
+  height: 38px;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--gray-500);
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    color: var(--danger);
+    border-color: var(--danger-border);
+    background: var(--danger-soft);
+  }
+}
+
+.btn-mais-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.6rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px dashed var(--gray-300);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--primary);
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--primary-soft);
+    border-color: rgb(var(--primary-rgb) / 0.4);
+  }
+}

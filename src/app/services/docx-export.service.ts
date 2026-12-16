@@ -17,12 +17,7 @@ import {
 import { saveAs } from 'file-saver';
 import { Capa } from '../interfaces/capa.interface';
 import { ImagemCroqui } from './croquis.service';
-import {
-  ORDEM_QUANTITATIVOS,
-  TIPOS_QUANTITATIVO,
-  lerQuantitativos,
-  totalQuantitativos,
-} from '../interfaces/quantitativos.interface';
+import { montarTabelasQuantitativos } from '../interfaces/quantitativos.interface';
 
 @Injectable({
   providedIn: 'root',
@@ -252,57 +247,54 @@ export class DocxExportService {
     return paragraphs;
   }
 
-  /** Tabelas de quantitativos (só os tipos com itens). Vazio se não houver nenhum. */
+  /** Tabelas de quantitativos (só os tipos com lançamentos). Vazio se não houver nenhum. */
   private criarQuantitativos(bloco: any, quebraAntes: boolean): (Paragraph | Table)[] {
-    const grupos = ORDEM_QUANTITATIVOS
-      .map((campo) => ({ tipo: TIPOS_QUANTITATIVO[campo], itens: lerQuantitativos(bloco, campo) }))
-      .filter((g) => g.itens.length > 0);
-    if (!grupos.length) return [];
+    const tabelas = montarTabelasQuantitativos(bloco);
+    if (!tabelas.length) return [];
 
     const borda = { style: BorderStyle.SINGLE, size: 4, color: 'cbd5e1' };
     const bordas = { top: borda, bottom: borda, left: borda, right: borda };
-    // Larguras em DXA (1/20 pt): página A4 com margens = 9638
-    const larguras = [600, 4200, 900, 3938];
-    const celula = (texto: string, i: number, negrito = false, fundo?: string) =>
-      new TableCell({
-        width: { size: larguras[i], type: WidthType.DXA },
-        borders: bordas,
-        shading: fundo ? { fill: fundo } : undefined,
-        margins: { top: 60, bottom: 60, left: 100, right: 100 },
-        children: [
-          new Paragraph({
-            alignment: i === 0 || i === 2 ? AlignmentType.CENTER : AlignmentType.LEFT,
-            children: [new TextRun({ text: texto, bold: negrito, size: 18 })],
-          }),
-        ],
-      });
+    // Largura útil em DXA (1/20 pt): página A4 com as margens do documento
+    const LARGURA = 9638;
 
     const conteudo: (Paragraph | Table)[] = [
       ...(quebraAntes ? [new Paragraph({ children: [new PageBreak()] })] : []),
       this.tituloSecao('QUANTITATIVOS OPERACIONAIS'),
       this.paragrafoCentralizado(bloco.nomeDoBloco || '', 11, false, true),
     ];
-    for (const { tipo, itens } of grupos) {
-      conteudo.push(this.subtituloSecao(tipo.titulo.toUpperCase()));
+    for (const tabela of tabelas) {
+      const larguras = tabela.colunas.map((c) => Math.round(c.largura * LARGURA));
+      // Cada linha do texto (separada por \n) vira um parágrafo dentro da célula
+      const celula = (texto: string, i: number, negrito = false, fundo?: string) =>
+        new TableCell({
+          width: { size: larguras[i], type: WidthType.DXA },
+          borders: bordas,
+          shading: fundo ? { fill: fundo } : undefined,
+          margins: { top: 60, bottom: 60, left: 100, right: 100 },
+          children: texto.split('\n').map(
+            (parte) =>
+              new Paragraph({
+                alignment: tabela.colunas[i].centro ? AlignmentType.CENTER : AlignmentType.LEFT,
+                children: [new TextRun({ text: parte, bold: negrito, size: 18 })],
+              })
+          ),
+        });
+      conteudo.push(this.subtituloSecao(tabela.titulo.toUpperCase()));
       conteudo.push(
         new Table({
-          width: { size: 9638, type: WidthType.DXA },
+          width: { size: LARGURA, type: WidthType.DXA },
           columnWidths: larguras,
           rows: [
             new TableRow({
               tableHeader: true,
-              children: ['#', 'Local', 'Qtd.', tipo.rotuloDescricao].map((t, i) => celula(t, i, true, 'f0f4f8')),
+              children: tabela.colunas.map((c, i) => celula(c.titulo, i, true, 'f0f4f8')),
             }),
-            ...itens.map(
-              (item, n) =>
-                new TableRow({
-                  cantSplit: true,
-                  children: [String(n + 1), item.local, String(item.quantidade), item.descricao || '-'].map((t, i) => celula(t, i)),
-                })
+            ...tabela.linhas.map(
+              (linha) => new TableRow({ cantSplit: true, children: linha.map((t, i) => celula(t, i)) })
             ),
-            new TableRow({
-              children: ['', 'Total', String(totalQuantitativos(itens)), ''].map((t, i) => celula(t, i, true, 'f8fafc')),
-            }),
+            ...(tabela.rodape
+              ? [new TableRow({ children: tabela.rodape.map((t, i) => celula(t, i, true, 'f8fafc')) })]
+              : []),
           ],
         })
       );

@@ -184,13 +184,12 @@
     page-break-inside: avoid;
   }
 
-  .col-num {
-    width: 8mm;
-    text-align: center;
+  td {
+    // Vários itens na mesma célula (ex.: "01 Cavalete" e "01 Trânsito Local")
+    white-space: pre-line;
   }
 
-  .col-qtd {
-    width: 16mm;
+  .centro {
     text-align: center;
   }
 

@@ -392,29 +392,21 @@
           </div>
         </div>
         <section class="doc-section" *ngFor="let q of lista">
-          <h3 class="section-title">{{ q.tipo.titulo | uppercase }}</h3>
+          <h3 class="section-title">{{ q.titulo | uppercase }}</h3>
           <table class="tabela-quantitativos">
             <thead>
               <tr>
-                <th class="col-num">#</th>
-                <th>Local</th>
-                <th class="col-qtd">Qtd.</th>
-                <th>{{ q.tipo.rotuloDescricao }}</th>
+                <th *ngFor="let c of q.colunas" [style.width.%]="c.largura * 100" [class.centro]="c.centro">{{ c.titulo }}</th>
               </tr>
             </thead>
             <tbody>
-              <tr *ngFor="let item of q.itens; let i = index">
-                <td class="col-num">{{ i + 1 }}</td>
-                <td>{{ item.local }}</td>
-                <td class="col-qtd">{{ item.quantidade }}</td>
-                <td>{{ item.descricao || '-' }}</td>
+              <tr *ngFor="let linha of q.linhas">
+                <td *ngFor="let valor of linha; let i = index" [class.centro]="q.colunas[i].centro">{{ valor }}</td>
               </tr>
             </tbody>
-            <tfoot>
+            <tfoot *ngIf="q.rodape">
               <tr>
-                <td colspan="2">Total</td>
-                <td class="col-qtd">{{ q.total }}</td>
-                <td></td>
+                <td *ngFor="let valor of q.rodape; let i = index" [class.centro]="q.colunas[i].centro">{{ valor }}</td>
               </tr>
             </tfoot>
           </table>

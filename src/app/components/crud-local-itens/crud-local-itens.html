@@ -1,0 +1,93 @@
+<div class="modal-overlay" (click)="onFechar()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <button class="close-btn" (click)="onFechar()" [disabled]="salvando" title="Fechar">
+      <ng-icon name="heroXMark"></ng-icon>
+    </button>
+
+    <div class="modal-header">
+      <h3>{{ tipo.titulo }} - {{ bloco?.nomeDoBloco }}</h3>
+    </div>
+
+    <div class="lista-container" *ngIf="!mostrarForm">
+      <button class="btn-adicionar" (click)="abrirFormNovo()" [disabled]="salvando">
+        <ng-icon name="heroPlus"></ng-icon>
+        Adicionar {{ tipo.item }}
+      </button>
+
+      <div class="lista-vazia" *ngIf="registros.length === 0">
+        {{ vazio }}
+      </div>
+
+      <div class="lista-itens" *ngIf="registros.length > 0">
+        <div class="item" *ngFor="let reserva of registros; let i = index">
+          <div class="item-info">
+            <span class="item-principal">{{ reserva.local }}</span>
+            <span class="item-secundario" *ngFor="let it of reserva.itens">{{ formatar(it) }}</span>
+            <span class="item-secundario" *ngIf="comAtividade && reserva.atividade">
+              <strong>{{ tipo.rotuloDescricao }}:</strong> {{ reserva.atividade }}
+            </span>
+          </div>
+          <div class="item-acoes">
+            <button class="btn-editar" (click)="editarRegistro(reserva, i)" [disabled]="salvando" title="Editar">
+              <ng-icon name="heroPencil"></ng-icon>
+            </button>
+            <button class="btn-excluir" (click)="excluirRegistro(i)" [disabled]="salvando" title="Excluir">
+              <ng-icon name="heroTrash"></ng-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-cancelar" (click)="onFechar()" [disabled]="salvando">Cancelar</button>
+        <button class="btn-salvar" (click)="onSalvar()" [disabled]="salvando">
+          {{ salvando ? 'Salvando...' : 'Salvar Alterações' }}
+        </button>
+      </div>
+    </div>
+
+    <form class="form-container" *ngIf="mostrarForm" (ngSubmit)="salvarRegistro()">
+      <h4>{{ indiceEditando >= 0 ? 'Editar' : 'Adicionar' }} {{ tipo.item }}</h4>
+
+      <div class="form-group">
+        <label for="reserva-local">Local *</label>
+        <input id="reserva-local" name="local" type="text" [(ngModel)]="formLocal"
+          [placeholder]="tipo.exemploLocal" maxlength="200" required>
+      </div>
+
+      <div class="form-group">
+        <label>{{ rotuloItens }} *</label>
+        <div class="itens-reserva">
+          <div class="item-reserva" *ngFor="let it of formItens; let i = index">
+            <input class="item-qtd" type="number" min="1" step="1" required
+              [name]="'quantidade' + i" [(ngModel)]="it.quantidade" aria-label="Quantidade">
+            <input class="item-nome" type="text" maxlength="100" required
+              [name]="'item' + i" [(ngModel)]="it.item" [placeholder]="exemplosItem[i === 0 ? 0 : 1]"
+              [attr.aria-label]="rotuloItens">
+            <button type="button" class="btn-remover-item" (click)="removerItem(i)"
+              [disabled]="formItens.length === 1" title="Remover este item">
+              <ng-icon name="heroTrash"></ng-icon>
+            </button>
+          </div>
+        </div>
+        <button type="button" class="btn-mais-item" (click)="adicionarItem()">
+          <ng-icon name="heroPlus"></ng-icon>
+          {{ textoMaisItem }}
+        </button>
+      </div>
+
+      <div class="form-group" *ngIf="comAtividade">
+        <label for="reserva-atividade">{{ tipo.rotuloDescricao }}</label>
+        <input id="reserva-atividade" name="atividade" type="text" [(ngModel)]="formAtividade"
+          [placeholder]="tipo.exemploDescricao" maxlength="200">
+      </div>
+
+      <div class="form-footer">
+        <button type="button" class="btn-cancelar" (click)="cancelarForm()">Cancelar</button>
+        <button type="submit" class="btn-salvar" [disabled]="!formValido">
+          {{ indiceEditando >= 0 ? 'Atualizar' : 'Adicionar' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -226,7 +226,7 @@ export class OrdemServicoComponent implements OnInit {
     } else if (this.authService.isLogado) {
       this.router.navigate(['/admin']);
     } else {
-      this.router.navigate(['/']);
+      this.router.navigate(['/consulta']);
     }
   }
 

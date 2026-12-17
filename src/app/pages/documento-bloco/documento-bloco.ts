@@ -354,7 +354,7 @@ export class DocumentoBlocoComponent implements OnInit {
       this.router.navigate(['/admin']);
     } else {
       // Se não está logado, volta para a busca pública
-      this.router.navigate(['/']);
+      this.router.navigate(['/consulta']);
     }
   }
 

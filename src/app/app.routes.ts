@@ -1,14 +1,19 @@
 import { Routes } from '@angular/router';
-import { AcessoPublicoComponent } from './pages/acesso-publico/acesso-publico';
 import { authGuard } from './guards/auth.guard';
 import { adminGuard } from './guards/admin.guard';
 
 // Telas carregadas sob demanda: o celular só baixa o código da tela aberta.
-// A consulta pública ('') fica no carregamento inicial por ser a porta de entrada.
+// A primeira tela é o login; a consulta pública (/consulta) não exige login.
 export const routes: Routes = [
     {
         path: '',
-        component: AcessoPublicoComponent
+        redirectTo: 'login',
+        pathMatch: 'full'
+    },
+    {
+        // Consulta pública: fora da área restrita pelo login
+        path: 'consulta',
+        loadComponent: () => import('./pages/acesso-publico/acesso-publico').then(m => m.AcessoPublicoComponent)
     },
     {
         path: 'login',
@@ -36,7 +41,7 @@ export const routes: Routes = [
     },
     {
         path: 'blocos',
-        redirectTo: '',
+        redirectTo: 'consulta',
         pathMatch: 'full'
     },
     {
@@ -123,6 +128,6 @@ export const routes: Routes = [
     },
     {
         path: '**',
-        redirectTo: ''
+        redirectTo: 'login'
     }
 ];

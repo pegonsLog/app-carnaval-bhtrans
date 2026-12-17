@@ -23,7 +23,7 @@ export class App {
         const paginasSemHeader = ['/login', '/busca-bloco', '/busca-regional', '/busca-data', '/mapa'];
         // Editor de croquis (/croquis/:blocoId/:croquiId) ocupa a tela inteira
         const editorCroqui = /^\/croquis\/[^/]+\/[^/?#]+/.test(url);
-        this.mostrarHeader = url !== '/' && !editorCroqui && !paginasSemHeader.some(p => url.startsWith(p));
+        this.mostrarHeader = !url.startsWith('/consulta') && !editorCroqui && !paginasSemHeader.some(p => url.startsWith(p));
       });
   }
 }

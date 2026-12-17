@@ -112,6 +112,6 @@ export class BuscaLinhaComponent implements OnInit {
     }
 
     voltar() {
-        this.router.navigate(['/']);
+        this.router.navigate(['/consulta']);
     }
 }

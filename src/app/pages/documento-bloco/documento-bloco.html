@@ -318,70 +318,6 @@
       </div>
     </div>
 
-    <!-- PÁGINAS: CROQUIS (um por página) -->
-    <div class="a4-page croqui-page" *ngFor="let croqui of croquis; let i = index">
-      <div class="doc-header">
-        <div class="header-text">
-          <h1>CROQUI {{ i + 1 }} - {{ croqui.nome | uppercase }}</h1>
-        </div>
-      </div>
-      <div class="croqui-imagem">
-        <img [src]="croquisService.urlImagem(croqui)" [alt]="croqui.nome" />
-      </div>
-    </div>
-
-    <!-- PÁGINA: DADOS OPERACIONAIS (quebra automática) -->
-    <div class="a4-page dados-operacionais-page" *ngIf="parsedMymaps?.secoes?.length > 0">
-      <div class="doc-header">
-        <div class="header-text">
-          <h1>DADOS OPERACIONAIS</h1>
-          <p class="subtitle">{{ bloco.nomeDoBloco }}</p>
-        </div>
-      </div>
-      <!-- <div class="doc-divider"></div> -->
-
-      <!-- Seções dinâmicas do KML -->
-      <ng-container *ngFor="let secao of parsedMymaps.secoes">
-        <section class="doc-section operacional-section">
-          <h3 class="section-title">{{ secao.titulo | uppercase }}</h3>
-
-          <!-- Lista de Placemarks Agrupados -->
-          <div class="placemarks-list" *ngIf="secao.placemarks?.length > 0">
-            <div class="placemark-item" *ngFor="let placemark of secao.placemarks; let i = index">
-              <div class="placemark-header">
-                <span class="placemark-index">{{ i + 1 }}.</span>
-                <span class="placemark-name">{{ placemark.name }}</span>
-                <span class="placemark-quantidade">{{ placemark.quantidade }}</span>
-              </div>
-              <div class="placemark-descriptions" *ngIf="placemark.descriptions?.length > 0">
-                <div class="description-group" *ngFor="let desc of placemark.descriptions; let j = index">
-                  <p *ngFor="let linha of desc" [innerHTML]="formatDescriptionLine(linha)"></p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Contagem no final -->
-          <div class="secao-contagem" *ngIf="secao.totalItens > 0">
-            <div class="contagem-total">
-              <strong>Total:</strong> {{ secao.totalItens }} item(ns)
-            </div>
-          </div>
-
-          <!-- Mensagem se não houver placemarks -->
-          <p class="sem-dados" *ngIf="!secao.placemarks || secao.placemarks.length === 0">
-            Nenhum item cadastrado nesta seção.
-          </p>
-        </section>
-      </ng-container>
-
-      <!-- Aviso se não encontrou capa -->
-      <div class="aviso-sem-capa no-print" *ngIf="!capa">
-        <p>⚠️ Nenhuma capa encontrada para a regional "{{ bloco.regional }}"</p>
-      </div>
-
-    </div>
-
     <!-- PÁGINA: QUANTITATIVOS (fechamentos, reservas de área, agentes, faixas de pano) -->
     <ng-container *ngIf="quantitativos as lista">
       <div class="a4-page quantitativos-page" *ngIf="lista.length > 0">
@@ -465,5 +401,69 @@
         <p>Total de desvios: {{ bloco.desvios.length }}</p>
       </div>
     </div>
+    <!-- PÁGINAS: CROQUIS (um por página) -->
+    <div class="a4-page croqui-page" *ngFor="let croqui of croquis; let i = index">
+      <div class="doc-header">
+        <div class="header-text">
+          <h1>CROQUI {{ i + 1 }} - {{ croqui.nome | uppercase }}</h1>
+        </div>
+      </div>
+      <div class="croqui-imagem">
+        <img [src]="croquisService.urlImagem(croqui)" [alt]="croqui.nome" />
+      </div>
+    </div>
+
+    <!-- PÁGINA: DADOS OPERACIONAIS (quebra automática) -->
+    <div class="a4-page dados-operacionais-page" *ngIf="parsedMymaps?.secoes?.length > 0">
+      <div class="doc-header">
+        <div class="header-text">
+          <h1>DADOS OPERACIONAIS</h1>
+          <p class="subtitle">{{ bloco.nomeDoBloco }}</p>
+        </div>
+      </div>
+      <!-- <div class="doc-divider"></div> -->
+
+      <!-- Seções dinâmicas do KML -->
+      <ng-container *ngFor="let secao of parsedMymaps.secoes">
+        <section class="doc-section operacional-section">
+          <h3 class="section-title">{{ secao.titulo | uppercase }}</h3>
+
+          <!-- Lista de Placemarks Agrupados -->
+          <div class="placemarks-list" *ngIf="secao.placemarks?.length > 0">
+            <div class="placemark-item" *ngFor="let placemark of secao.placemarks; let i = index">
+              <div class="placemark-header">
+                <span class="placemark-index">{{ i + 1 }}.</span>
+                <span class="placemark-name">{{ placemark.name }}</span>
+                <span class="placemark-quantidade">{{ placemark.quantidade }}</span>
+              </div>
+              <div class="placemark-descriptions" *ngIf="placemark.descriptions?.length > 0">
+                <div class="description-group" *ngFor="let desc of placemark.descriptions; let j = index">
+                  <p *ngFor="let linha of desc" [innerHTML]="formatDescriptionLine(linha)"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Contagem no final -->
+          <div class="secao-contagem" *ngIf="secao.totalItens > 0">
+            <div class="contagem-total">
+              <strong>Total:</strong> {{ secao.totalItens }} item(ns)
+            </div>
+          </div>
+
+          <!-- Mensagem se não houver placemarks -->
+          <p class="sem-dados" *ngIf="!secao.placemarks || secao.placemarks.length === 0">
+            Nenhum item cadastrado nesta seção.
+          </p>
+        </section>
+      </ng-container>
+
+      <!-- Aviso se não encontrou capa -->
+      <div class="aviso-sem-capa no-print" *ngIf="!capa">
+        <p>⚠️ Nenhuma capa encontrada para a regional "{{ bloco.regional }}"</p>
+      </div>
+
+    </div>
+
   </div>
 </div>

@@ -512,8 +512,7 @@
 
 .view-btn,
 .acoes-btn,
-.map-btn,
-.pdf-btn {
+.map-btn {
   background: transparent;
   border: none;
   color: var(--primary);
@@ -543,14 +542,6 @@
   }
 }
 
-.pdf-btn {
-  color: var(--orange);
-
-  &:hover:not(:disabled) {
-    color: var(--orange-hover);
-    background: #fff7ed;
-  }
-}
 
 .map-btn {
   color: var(--success);

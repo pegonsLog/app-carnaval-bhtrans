@@ -125,11 +125,6 @@
                 <button class="view-btn" (click)="abrirDocumentoCompleto(bloco)" title="Ver DOT">
                   <ng-icon name="heroEye"></ng-icon>
                 </button>
-                <button class="pdf-btn" (click)="exportarPdf(bloco, $event)" title="Exportar PDF"
-                  [disabled]="exportandoPdf[bloco.id]">
-                  <ng-icon name="heroDocumentArrowDown" *ngIf="!exportandoPdf[bloco.id]"></ng-icon>
-                  <span class="mini-spinner" *ngIf="exportandoPdf[bloco.id]"></span>
-                </button>
                 <button class="map-btn" (click)="abrirMapaExterno(bloco)" title="Ver mapa" *ngIf="bloco.myMapsEmbedUrl">
                   <ng-icon name="heroMapPin"></ng-icon>
                 </button>

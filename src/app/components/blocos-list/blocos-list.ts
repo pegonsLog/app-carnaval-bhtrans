@@ -6,9 +6,8 @@ import { Storage, ref, deleteObject } from '@angular/fire/storage';
 import { Firestore, collection, query, where, getDocs, updateDoc, doc, deleteField } from '@angular/fire/firestore';
 import { BlocosService } from '../../services/blocos';
 import { AuthService } from '../../services/auth.service';
-import { PdfExportService } from '../../services/pdf-export.service';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { heroEllipsisHorizontal, heroXMark, heroMagnifyingGlass, heroEye, heroArrowUpTray, heroMapPin, heroCog6Tooth, heroDocumentArrowDown, heroClipboardDocumentList } from '@ng-icons/heroicons/outline';
+import { heroEllipsisHorizontal, heroXMark, heroMagnifyingGlass, heroEye, heroArrowUpTray, heroMapPin, heroCog6Tooth, heroClipboardDocumentList } from '@ng-icons/heroicons/outline';
 import { BlocoDetalheComponent } from '../bloco-detalhe/bloco-detalhe';
 import { KmlUploadComponent } from '../kml-upload/kml-upload';
 import { PercursoViewerComponent } from '../percurso-viewer/percurso-viewer';
@@ -22,7 +21,7 @@ import { MapaModalComponent } from '../mapa-modal/mapa-modal';
 @Component({
   selector: 'app-blocos-list',
   imports: [CommonModule, FormsModule, NgIcon, RouterLink, BlocoDetalheComponent, KmlUploadComponent, PercursoViewerComponent, ConfirmModalComponent, DadosBeloturComponent, DadosMymapsComponent, BlocoAcoesModalComponent, MapaModalComponent],
-  viewProviders: [provideIcons({ heroEllipsisHorizontal, heroXMark, heroMagnifyingGlass, heroEye, heroArrowUpTray, heroMapPin, heroCog6Tooth, heroDocumentArrowDown, heroClipboardDocumentList })],
+  viewProviders: [provideIcons({ heroEllipsisHorizontal, heroXMark, heroMagnifyingGlass, heroEye, heroArrowUpTray, heroMapPin, heroCog6Tooth, heroClipboardDocumentList })],
   templateUrl: './blocos-list.html',
   styleUrl: './blocos-list.scss'
 })
@@ -90,7 +89,6 @@ export class BlocosListComponent implements OnInit {
   mapaTitulo: string = '';
 
   // Controle de exportação PDF
-  exportandoPdf: { [key: string]: boolean } = {};
 
 
 
@@ -155,7 +153,6 @@ export class BlocosListComponent implements OnInit {
     private router: Router,
     private route: ActivatedRoute,
     public authService: AuthService,
-    private pdfExportService: PdfExportService,
     private cdr: ChangeDetectorRef
   ) { }
 
@@ -782,20 +779,4 @@ export class BlocosListComponent implements OnInit {
     return diasSemana[data.getDay()];
   }
 
-  async exportarPdf(bloco: any, event: Event) {
-    event.stopPropagation();
-    if (this.exportandoPdf[bloco.id]) return;
-
-    this.exportandoPdf[bloco.id] = true;
-    try {
-      await this.pdfExportService.exportarPdf(bloco);
-    } catch (error: any) {
-      console.error('Erro ao exportar PDF:', error);
-      alert(`Erro ao exportar PDF: ${error.message}`);
-    } finally {
-      this.ngZone.run(() => {
-        this.exportandoPdf[bloco.id] = false;
-      });
-    }
-  }
 }

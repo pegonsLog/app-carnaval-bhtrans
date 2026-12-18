@@ -16,21 +16,12 @@ import { ConfirmModalComponent } from '../confirm-modal/confirm-modal';
 import { DadosBeloturComponent } from '../dados-belotur/dados-belotur';
 import { DadosMymapsComponent } from '../dados-mymaps/dados-mymaps';
 import { BlocoAcoesModalComponent } from '../bloco-acoes-modal/bloco-acoes-modal';
-import { CrudAgentesComponent } from '../crud-agentes/crud-agentes';
-import { CrudDesviosComponent } from '../crud-desvios/crud-desvios';
-import { CrudFaixaTecidoComponent } from '../crud-faixa-tecido/crud-faixa-tecido';
-import { CrudFechamentosComponent } from '../crud-fechamentos/crud-fechamentos';
-import { CrudReservaAreaComponent } from '../crud-reserva-area/crud-reserva-area';
-import { CrudSinalizacaoComponent } from '../crud-sinalizacao/crud-sinalizacao';
 import { MapaModalComponent } from '../mapa-modal/mapa-modal';
 
-import { Desvios } from '../../interfaces/desvios.interface';
-import { Agente, Quantitativo, ReservaArea } from '../../interfaces/quantitativos.interface';
-import { Sinalizacao } from '../../interfaces/sinalizacao.interface';
 
 @Component({
   selector: 'app-blocos-list',
-  imports: [CommonModule, FormsModule, NgIcon, RouterLink, BlocoDetalheComponent, KmlUploadComponent, PercursoViewerComponent, ConfirmModalComponent, DadosBeloturComponent, DadosMymapsComponent, BlocoAcoesModalComponent, CrudAgentesComponent, CrudDesviosComponent, CrudFaixaTecidoComponent, CrudFechamentosComponent, CrudReservaAreaComponent, CrudSinalizacaoComponent, MapaModalComponent],
+  imports: [CommonModule, FormsModule, NgIcon, RouterLink, BlocoDetalheComponent, KmlUploadComponent, PercursoViewerComponent, ConfirmModalComponent, DadosBeloturComponent, DadosMymapsComponent, BlocoAcoesModalComponent, MapaModalComponent],
   viewProviders: [provideIcons({ heroEllipsisHorizontal, heroXMark, heroMagnifyingGlass, heroEye, heroArrowUpTray, heroMapPin, heroCog6Tooth, heroDocumentArrowDown, heroClipboardDocumentList })],
   templateUrl: './blocos-list.html',
   styleUrl: './blocos-list.scss'
@@ -93,14 +84,6 @@ export class BlocosListComponent implements OnInit {
   private blocoAcoesAtivo: any = null;
 
   // Controle dos modais de CRUD
-  blocoParaCrudAgentes: any = null;
-  blocoParaCrudDesvios: any = null;
-  blocoParaCrudFaixasTecido: any = null;
-  blocoParaCrudFechamentos: any = null;
-  blocoParaCrudReservasArea: any = null;
-  blocoParaCrudSinalizacoes: any = null;
-  /** Gravando dados de um CRUD no Firestore (o modal fica travado até terminar). */
-  salvandoCrud = false;
 
   // Controle do modal de mapa
   mapaUrl: string = '';
@@ -504,13 +487,6 @@ export class BlocosListComponent implements OnInit {
     this.blocoParaRemoverMapa = bloco;
   }
 
-  // Handlers dos CRUDs
-  onAcaoGerenciarAgentes(bloco: any) {
-    this.blocoAcoesAtivo = bloco;
-    this.blocoParaAcoes = null;
-    this.blocoParaCrudAgentes = bloco;
-  }
-
   onAcaoGerenciarCroquis(bloco: any) {
     this.blocoParaAcoes = null;
     this.router.navigate(['/croquis', bloco.id]);
@@ -519,115 +495,6 @@ export class BlocosListComponent implements OnInit {
   onAcaoOrdemServico(bloco: any) {
     this.blocoParaAcoes = null;
     this.router.navigate(['/ordem-servico', bloco.id]);
-  }
-
-  onAcaoGerenciarDesvios(bloco: any) {
-    this.blocoAcoesAtivo = bloco;
-    this.blocoParaAcoes = null;
-    this.blocoParaCrudDesvios = bloco;
-  }
-
-  onAcaoGerenciarFaixasTecido(bloco: any) {
-    this.blocoAcoesAtivo = bloco;
-    this.blocoParaAcoes = null;
-    this.blocoParaCrudFaixasTecido = bloco;
-  }
-
-  onAcaoGerenciarFechamentos(bloco: any) {
-    this.blocoAcoesAtivo = bloco;
-    this.blocoParaAcoes = null;
-    this.blocoParaCrudFechamentos = bloco;
-  }
-
-  onAcaoGerenciarReservasArea(bloco: any) {
-    this.blocoAcoesAtivo = bloco;
-    this.blocoParaAcoes = null;
-    this.blocoParaCrudReservasArea = bloco;
-  }
-
-  onAcaoGerenciarSinalizacoes(bloco: any) {
-    this.blocoAcoesAtivo = bloco;
-    this.blocoParaAcoes = null;
-    this.blocoParaCrudSinalizacoes = bloco;
-  }
-
-  fecharCrudAgentes() {
-    this.blocoParaCrudAgentes = null;
-    this.voltarParaModalAcoes();
-  }
-
-  fecharCrudDesvios() {
-    this.blocoParaCrudDesvios = null;
-    this.voltarParaModalAcoes();
-  }
-
-  fecharCrudFaixasTecido() {
-    this.blocoParaCrudFaixasTecido = null;
-    this.voltarParaModalAcoes();
-  }
-
-  fecharCrudFechamentos() {
-    this.blocoParaCrudFechamentos = null;
-    this.voltarParaModalAcoes();
-  }
-
-  fecharCrudReservasArea() {
-    this.blocoParaCrudReservasArea = null;
-    this.voltarParaModalAcoes();
-  }
-
-  fecharCrudSinalizacoes() {
-    this.blocoParaCrudSinalizacoes = null;
-    this.voltarParaModalAcoes();
-  }
-
-  async salvarAgentes(agentes: Agente[]) {
-    if (await this.salvarDadosBloco(this.blocoParaCrudAgentes, { agentes })) this.ngZone.run(() => this.fecharCrudAgentes());
-  }
-
-  async salvarDesvios(desvios: Desvios[]) {
-    if (await this.salvarDadosBloco(this.blocoParaCrudDesvios, { desvios })) this.ngZone.run(() => this.fecharCrudDesvios());
-  }
-
-  async salvarFaixasTecido(faixasTecido: Quantitativo[]) {
-    if (await this.salvarDadosBloco(this.blocoParaCrudFaixasTecido, { faixasTecido })) this.ngZone.run(() => this.fecharCrudFaixasTecido());
-  }
-
-  async salvarFechamentos(fechamentos: ReservaArea[]) {
-    if (await this.salvarDadosBloco(this.blocoParaCrudFechamentos, { fechamentos })) this.ngZone.run(() => this.fecharCrudFechamentos());
-  }
-
-  async salvarReservasArea(reservasArea: ReservaArea[]) {
-    if (await this.salvarDadosBloco(this.blocoParaCrudReservasArea, { reservasArea })) this.ngZone.run(() => this.fecharCrudReservasArea());
-  }
-
-  async salvarSinalizacoes(sinalizacoes: Sinalizacao[]) {
-    if (await this.salvarDadosBloco(this.blocoParaCrudSinalizacoes, { sinalizacoes })) this.ngZone.run(() => this.fecharCrudSinalizacoes());
-  }
-
-  /** Grava campos no bloco. Devolve true se gravou (o modal só fecha nesse caso). */
-  private async salvarDadosBloco(bloco: any, dados: any): Promise<boolean> {
-    if (!bloco?.id || this.salvandoCrud) return false;
-
-    this.salvandoCrud = true;
-    try {
-      const docRef = doc(this.firestore, 'blocos', bloco.id);
-      await updateDoc(docRef, dados);
-      this.blocosService.invalidarCache();
-
-      // Atualiza o bloco na lista local
-      const index = this.blocos.findIndex(b => b.id === bloco.id);
-      if (index !== -1) {
-        this.blocos[index] = { ...this.blocos[index], ...dados };
-      }
-      return true;
-    } catch (error: any) {
-      console.error('Erro ao salvar dados:', error);
-      alert(`Erro ao salvar: ${error.message}`);
-      return false;
-    } finally {
-      this.ngZone.run(() => (this.salvandoCrud = false));
-    }
   }
 
   private voltarParaModalAcoes() {

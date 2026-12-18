@@ -43,6 +43,20 @@
   } @else if (erro()) {
     <div class="estado erro">{{ erro() }}</div>
   } @else {
+    <section class="dados-operacionais" aria-labelledby="titulo-operacionais">
+      <h2 id="titulo-operacionais">Dados operacionais</h2>
+      <div class="operacionais-grid">
+        @for (op of operacionais; track op.tipo) {
+          <button type="button" class="op-btn" [class]="'op-btn ' + op.tipo" (click)="abrirOperacional(op.tipo)">
+            <span class="op-icone"><ng-icon [name]="op.icone"></ng-icon></span>
+            <span class="op-texto">
+              <span class="op-titulo">{{ op.titulo }}</span>
+              <span class="op-qtd">{{ quantidade(op.tipo) }}</span>
+            </span>
+          </button>
+        }
+      </div>
+    </section>
     <p class="contagem">
       {{ croquis().length }} de {{ limite }} croquis
       @if (croquis().length > 0) {
@@ -100,6 +114,25 @@
   }
 </div>
 
+@if (operacionalAberto(); as tipo) {
+  @switch (tipo) {
+    @case ('desvios') {
+      <app-crud-desvios [bloco]="bloco()" (fechar)="fecharOperacional()" (salvar)="salvarOperacional({ desvios: $event })" />
+    }
+    @case ('fechamentos') {
+      <app-crud-fechamentos [bloco]="bloco()" [salvando]="salvandoOperacional()" (fechar)="fecharOperacional()" (salvar)="salvarOperacional({ fechamentos: $event })" />
+    }
+    @case ('reservasArea') {
+      <app-crud-reserva-area [bloco]="bloco()" [salvando]="salvandoOperacional()" (fechar)="fecharOperacional()" (salvar)="salvarOperacional({ reservasArea: $event })" />
+    }
+    @case ('agentes') {
+      <app-crud-agentes [bloco]="bloco()" [salvando]="salvandoOperacional()" (fechar)="fecharOperacional()" (salvar)="salvarOperacional({ agentes: $event })" />
+    }
+    @case ('faixasTecido') {
+      <app-crud-faixa-tecido [bloco]="bloco()" [salvando]="salvandoOperacional()" (fechar)="fecharOperacional()" (salvar)="salvarOperacional({ faixasTecido: $event })" />
+    }
+  }
+}
 @if (paraExcluir(); as croqui) {
   <app-confirm-modal
     titulo="Excluir croqui"

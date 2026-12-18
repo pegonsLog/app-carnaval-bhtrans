@@ -9,12 +9,6 @@ import {
   heroGlobeAmericas,
   heroDocumentDuplicate,
   heroTrash,
-  heroUserGroup,
-  heroArrowsRightLeft,
-  heroFlag,
-  heroNoSymbol,
-  heroSquare3Stack3d,
-  heroExclamationTriangle,
   heroPencilSquare,
   heroClipboardDocumentList
 } from '@ng-icons/heroicons/outline';
@@ -31,12 +25,6 @@ import { AuthService } from '../../services/auth.service';
     heroGlobeAmericas,
     heroDocumentDuplicate,
     heroTrash,
-    heroUserGroup,
-    heroArrowsRightLeft,
-    heroFlag,
-    heroNoSymbol,
-    heroSquare3Stack3d,
-    heroExclamationTriangle,
     heroPencilSquare,
     heroClipboardDocumentList
   })],
@@ -55,12 +43,6 @@ export class BlocoAcoesModalComponent {
   @Output() ordemServico = new EventEmitter<any>();
   @Output() removerArquivo = new EventEmitter<any>();
   @Output() removerMapa = new EventEmitter<any>();
-  @Output() gerenciarAgentes = new EventEmitter<any>();
-  @Output() gerenciarDesvios = new EventEmitter<any>();
-  @Output() gerenciarFaixasTecido = new EventEmitter<any>();
-  @Output() gerenciarFechamentos = new EventEmitter<any>();
-  @Output() gerenciarReservasArea = new EventEmitter<any>();
-  @Output() gerenciarSinalizacoes = new EventEmitter<any>();
   @Output() gerenciarCroquis = new EventEmitter<any>();
 
   get numeroInscricao(): string {
@@ -121,29 +103,6 @@ export class BlocoAcoesModalComponent {
     this.removerMapa.emit(this.bloco);
   }
 
-  onGerenciarAgentes() {
-    this.gerenciarAgentes.emit(this.bloco);
-  }
-
-  onGerenciarDesvios() {
-    this.gerenciarDesvios.emit(this.bloco);
-  }
-
-  onGerenciarFaixasTecido() {
-    this.gerenciarFaixasTecido.emit(this.bloco);
-  }
-
-  onGerenciarFechamentos() {
-    this.gerenciarFechamentos.emit(this.bloco);
-  }
-
-  onGerenciarReservasArea() {
-    this.gerenciarReservasArea.emit(this.bloco);
-  }
-
-  onGerenciarSinalizacoes() {
-    this.gerenciarSinalizacoes.emit(this.bloco);
-  }
 
   onGerenciarCroquis() {
     this.gerenciarCroquis.emit(this.bloco);

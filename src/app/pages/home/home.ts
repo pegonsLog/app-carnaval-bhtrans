@@ -176,7 +176,7 @@ export class HomeComponent implements OnInit {
     }
     lista.push(
       { titulo: 'DOTs Antigos', descricao: 'Documentos de anos anteriores', icone: 'heroFolderOpen', cor: 'rose', acao: () => this.mostrarDocumentos.set(true) },
-      { titulo: 'Consulta Pública', descricao: 'Busca de blocos e linhas aberta a todos', icone: 'heroGlobeAlt', cor: 'slate', rota: '/' },
+      { titulo: 'Consulta Pública', descricao: 'Busca de blocos e linhas aberta a todos', icone: 'heroGlobeAlt', cor: 'slate', rota: '/consulta' },
     );
     return lista;
   });

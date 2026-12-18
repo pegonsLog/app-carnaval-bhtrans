@@ -92,6 +92,101 @@
   }
 }
 
+.dados-operacionais {
+  margin: 0 0 1.25rem;
+  padding: 1rem 1.1rem;
+  background: var(--surface);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+
+  h2 {
+    margin: 0 0 0.75rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gray-400);
+  }
+}
+
+.operacionais-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+/* Mesmo cartão do modal de Ações (--tile = cor, --tile-bg = fundo do ícone) */
+.op-btn {
+  --tile: var(--primary);
+  --tile-bg: var(--primary-soft);
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.65rem 0.8rem;
+  background: var(--surface);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+  font-family: var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+
+  &:hover {
+    border-color: color-mix(in srgb, var(--tile) 40%, white);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+  }
+
+  .op-icone {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-md);
+    background: var(--tile-bg);
+    color: var(--tile);
+    font-size: 1.15rem;
+  }
+
+  .op-texto {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .op-titulo {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--gray-800);
+  }
+
+  .op-qtd {
+    font-size: 0.75rem;
+    color: var(--gray-500);
+  }
+
+  &.desvios { --tile: #0d9488; --tile-bg: #f0fdfa; }
+  &.fechamentos { --tile: #795548; --tile-bg: #efebe9; }
+  &.reservasArea { --tile: #475569; --tile-bg: #f1f5f9; }
+  &.agentes { --tile: #2563eb; --tile-bg: #eff6ff; }
+  &.faixasTecido { --tile: #db2777; --tile-bg: #fdf2f8; }
+}
+
+@media (max-width: 1000px) {
+  .operacionais-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .operacionais-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .contagem {
   margin: 0 0 1rem;
   font-size: 0.85rem;

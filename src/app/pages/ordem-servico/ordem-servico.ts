@@ -230,9 +230,9 @@ export class OrdemServicoComponent implements OnInit {
     }
   }
 
-  /** Botão "Croquis": só administradores (a tela de croquis exige esse perfil). */
+  /** Botão "Croquis": administrador e operador (os perfis que abrem a tela de croquis). */
   get podeAbrirCroquis(): boolean {
-    return this.authService.isAdmin && !!this.bloco?.id;
+    return this.authService.podeEditar && !!this.bloco?.id;
   }
 
   abrirCroquis() {

@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './guards/auth.guard';
-import { adminGuard } from './guards/admin.guard';
+import { editorGuard } from './guards/editor.guard';
 
 // Telas carregadas sob demanda: o celular só baixa o código da tela aberta.
 // A primeira tela é o login; a consulta pública (/consulta) não exige login.
@@ -116,14 +116,14 @@ export const routes: Routes = [
     {
         path: 'croquis/:blocoId',
         loadComponent: () => import('./pages/croquis-bloco/croquis-bloco').then(m => m.CroquisBlocoComponent),
-        canActivate: [adminGuard]
+        canActivate: [editorGuard]
     },
     {
         // Editor de croquis (cópia do app croquis-bh), carregado só quando aberto
         path: 'croquis/:blocoId/:croquiId',
         loadComponent: () =>
             import('./pages/croqui-editor-page/croqui-editor-page').then(m => m.CroquiEditorPageComponent),
-        canActivate: [adminGuard],
+        canActivate: [editorGuard],
         canDeactivate: [(page: { podeSair(): boolean }) => page.podeSair()]
     },
     {

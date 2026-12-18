@@ -220,43 +220,10 @@
   (visualizarPercurso)="onAcaoVisualizarPercurso($event)" (documentoMymaps)="onAcaoDocumentoMymaps($event)"
   (documentoCompleto)="onAcaoDocumentoCompleto($event)" (ordemServico)="onAcaoOrdemServico($event)"
   (removerArquivo)="onAcaoRemoverArquivo($event)"
-  (removerMapa)="onAcaoRemoverMapa($event)" (gerenciarAgentes)="onAcaoGerenciarAgentes($event)"
-  (gerenciarDesvios)="onAcaoGerenciarDesvios($event)" (gerenciarFaixasTecido)="onAcaoGerenciarFaixasTecido($event)"
-  (gerenciarFechamentos)="onAcaoGerenciarFechamentos($event)"
-  (gerenciarReservasArea)="onAcaoGerenciarReservasArea($event)"
-  (gerenciarSinalizacoes)="onAcaoGerenciarSinalizacoes($event)"
+  (removerMapa)="onAcaoRemoverMapa($event)"
   (gerenciarCroquis)="onAcaoGerenciarCroquis($event)">
 </app-bloco-acoes-modal>
 
-<!-- Modal CRUD Agentes -->
-<app-crud-agentes *ngIf="blocoParaCrudAgentes" [bloco]="blocoParaCrudAgentes" [salvando]="salvandoCrud" (fechar)="fecharCrudAgentes()"
-  (salvar)="salvarAgentes($event)">
-</app-crud-agentes>
-
-<!-- Modal CRUD Desvios -->
-<app-crud-desvios *ngIf="blocoParaCrudDesvios" [bloco]="blocoParaCrudDesvios" (fechar)="fecharCrudDesvios()"
-  (salvar)="salvarDesvios($event)">
-</app-crud-desvios>
-
-<!-- Modal CRUD Faixas de Tecido -->
-<app-crud-faixa-tecido *ngIf="blocoParaCrudFaixasTecido" [bloco]="blocoParaCrudFaixasTecido" [salvando]="salvandoCrud"
-  (fechar)="fecharCrudFaixasTecido()" (salvar)="salvarFaixasTecido($event)">
-</app-crud-faixa-tecido>
-
-<!-- Modal CRUD Fechamentos -->
-<app-crud-fechamentos *ngIf="blocoParaCrudFechamentos" [bloco]="blocoParaCrudFechamentos" [salvando]="salvandoCrud"
-  (fechar)="fecharCrudFechamentos()" (salvar)="salvarFechamentos($event)">
-</app-crud-fechamentos>
-
-<!-- Modal CRUD Reserva de Área -->
-<app-crud-reserva-area *ngIf="blocoParaCrudReservasArea" [bloco]="blocoParaCrudReservasArea" [salvando]="salvandoCrud"
-  (fechar)="fecharCrudReservasArea()" (salvar)="salvarReservasArea($event)">
-</app-crud-reserva-area>
-
-<!-- Modal CRUD Sinalização -->
-<app-crud-sinalizacao *ngIf="blocoParaCrudSinalizacoes" [bloco]="blocoParaCrudSinalizacoes"
-  (fechar)="fecharCrudSinalizacoes()" (salvar)="salvarSinalizacoes($event)">
-</app-crud-sinalizacao>
 
 <!-- Modal de Mapa -->
 <app-mapa-modal *ngIf="mapaUrl" [url]="mapaUrl" [titulo]="mapaTitulo" (fechar)="fecharMapa()">

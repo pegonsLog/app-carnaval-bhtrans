@@ -1,16 +1,29 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { heroArrowLeft, heroPlus, heroPencilSquare, heroTrash, heroMap, heroDocumentDuplicate, heroDocumentText, heroClipboardDocumentList, heroCog6Tooth } from '@ng-icons/heroicons/outline';
+import { heroArrowLeft, heroPlus, heroPencilSquare, heroTrash, heroMap, heroDocumentDuplicate, heroDocumentText, heroClipboardDocumentList, heroCog6Tooth, heroArrowsRightLeft, heroNoSymbol, heroSquare3Stack3d, heroUserGroup, heroFlag } from '@ng-icons/heroicons/outline';
+import { Firestore, doc, updateDoc } from '@angular/fire/firestore';
 import { ConfirmModalComponent } from '../../components/confirm-modal/confirm-modal';
+import { CrudDesviosComponent } from '../../components/crud-desvios/crud-desvios';
+import { CrudFechamentosComponent } from '../../components/crud-fechamentos/crud-fechamentos';
+import { CrudReservaAreaComponent } from '../../components/crud-reserva-area/crud-reserva-area';
+import { CrudAgentesComponent } from '../../components/crud-agentes/crud-agentes';
+import { CrudFaixaTecidoComponent } from '../../components/crud-faixa-tecido/crud-faixa-tecido';
+import { BlocosService } from '../../services/blocos';
 import { CroquisService } from '../../services/croquis.service';
 import { Croqui, MAX_CROQUIS_POR_BLOCO } from '../../interfaces/croqui.interface';
 
-/** Croquis de um bloco: lista, criação, edição e exclusão (perfil administrador). */
+/** Dados operacionais do bloco, editados nos modais desta página. */
+type TipoOperacional = 'desvios' | 'fechamentos' | 'reservasArea' | 'agentes' | 'faixasTecido';
+
+/**
+ * Croquis de um bloco (lista, criação, edição e exclusão) e os dados operacionais dele
+ * (desvios, fechamentos, reservas de área, agentes e faixas de pano). Administrador e operador.
+ */
 @Component({
   selector: 'app-croquis-bloco',
-  imports: [NgIcon, ConfirmModalComponent],
-  viewProviders: [provideIcons({ heroArrowLeft, heroPlus, heroPencilSquare, heroTrash, heroMap, heroDocumentDuplicate, heroDocumentText, heroClipboardDocumentList, heroCog6Tooth })],
+  imports: [NgIcon, ConfirmModalComponent, CrudDesviosComponent, CrudFechamentosComponent, CrudReservaAreaComponent, CrudAgentesComponent, CrudFaixaTecidoComponent],
+  viewProviders: [provideIcons({ heroArrowLeft, heroPlus, heroPencilSquare, heroTrash, heroMap, heroDocumentDuplicate, heroDocumentText, heroClipboardDocumentList, heroCog6Tooth, heroArrowsRightLeft, heroNoSymbol, heroSquare3Stack3d, heroUserGroup, heroFlag })],
   templateUrl: './croquis-bloco.html',
   styleUrl: './croquis-bloco.scss',
 })
@@ -18,6 +31,19 @@ export class CroquisBlocoComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   protected croquisService = inject(CroquisService);
+  private firestore = inject(Firestore);
+  private blocosService = inject(BlocosService);
+
+  readonly operacionais: { tipo: TipoOperacional; titulo: string; icone: string }[] = [
+    { tipo: 'desvios', titulo: 'Desvios', icone: 'heroArrowsRightLeft' },
+    { tipo: 'fechamentos', titulo: 'Fechamentos', icone: 'heroNoSymbol' },
+    { tipo: 'reservasArea', titulo: 'Reservas de Área', icone: 'heroSquare3Stack3d' },
+    { tipo: 'agentes', titulo: 'Agentes', icone: 'heroUserGroup' },
+    { tipo: 'faixasTecido', titulo: 'Faixas de Pano', icone: 'heroFlag' },
+  ];
+  /** Modal de dados operacionais aberto (null = nenhum). */
+  readonly operacionalAberto = signal<TipoOperacional | null>(null);
+  readonly salvandoOperacional = signal(false);
 
   readonly limite = MAX_CROQUIS_POR_BLOCO;
   readonly carregando = signal(true);
@@ -124,6 +150,38 @@ export class CroquisBlocoComponent implements OnInit {
       alert('Não foi possível excluir o croqui.');
     } finally {
       this.excluindo.set(false);
+    }
+  }
+
+  /** "3 cadastrados", "1 cadastrado" ou "Nenhum cadastrado". */
+  quantidade(tipo: TipoOperacional): string {
+    const lista = this.bloco()?.[tipo];
+    const n = Array.isArray(lista) ? lista.length : 0;
+    return n === 0 ? 'Nenhum cadastrado' : n === 1 ? '1 cadastrado' : `${n} cadastrados`;
+  }
+
+  abrirOperacional(tipo: TipoOperacional): void {
+    this.operacionalAberto.set(tipo);
+  }
+
+  fecharOperacional(): void {
+    if (!this.salvandoOperacional()) this.operacionalAberto.set(null);
+  }
+
+  /** Grava o campo no bloco; o modal só fecha se a gravação der certo. */
+  async salvarOperacional(dados: Partial<Record<TipoOperacional, unknown[]>>): Promise<void> {
+    if (!this.blocoId || this.salvandoOperacional()) return;
+    this.salvandoOperacional.set(true);
+    try {
+      await updateDoc(doc(this.firestore, 'blocos', this.blocoId), dados);
+      this.blocosService.invalidarCache();
+      this.bloco.update((b) => ({ ...b, ...dados }));
+      this.operacionalAberto.set(null);
+    } catch (e: any) {
+      console.error('Erro ao salvar dados operacionais:', e);
+      alert(`Erro ao salvar: ${e?.message || e}`);
+    } finally {
+      this.salvandoOperacional.set(false);
     }
   }
 
